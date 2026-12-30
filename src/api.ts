@@ -146,7 +146,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
         : { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
   let response: Response
   try {
-    response = await fetch('/api' + path, init)
+    response = await fetch(`${import.meta.env.BASE_URL}api${path}`, init)
   } catch {
     throw new Error(account ? t.account.offline : t.errorNotes.serverDown)
   }

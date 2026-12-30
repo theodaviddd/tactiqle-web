@@ -65,6 +65,7 @@ export const fr = {
     why: 'Tes parties, tes puzzles et tes progrès sont rangés dans ton compte.',
     email: 'Adresse mail',
     getCode: 'Recevoir un code',
+    haveCode: "J'ai déjà un code",
     emailUse: 'Ton adresse sert à t’envoyer ce code et à garder ton compte.',
     codeSent: (email: string) => `Un code à six chiffres part vers ${email}. Il peut mettre une minute à arriver.`,
     code: 'Code reçu',

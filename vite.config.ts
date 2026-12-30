@@ -7,6 +7,8 @@ if (process.env.VITE_COMPTES && !process.env.VITE_CODE_SOURCE) throw new Error('
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Dossier où le site est servi, avec un « / » à la fin : « /tactiqle/app/ » sur l'adresse d'essai.
+  base: process.env.VITE_BASE || '/',
   plugins: [react()],
   // Le moteur de Maia charge ses fichiers lui-même.
   optimizeDeps: { exclude: ['onnxruntime-web'] },

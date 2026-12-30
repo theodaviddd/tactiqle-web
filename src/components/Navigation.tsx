@@ -41,7 +41,7 @@ export function Navigation() {
   const brand = (
     <div className="flex items-center justify-between">
       <NavLink to="/" className="flex items-center gap-2.5">
-        <img src="/chess-knight.svg" alt="" className="h-8 w-8 rounded-lg" />
+        <img src={`${import.meta.env.BASE_URL}chess-knight.svg`} alt="" className="h-8 w-8 rounded-lg" />
         <span className="display text-xl font-semibold">Tactiqle</span>
       </NavLink>
       <NavLink to="/settings" aria-label={t.nav.settings} title={t.nav.settings}

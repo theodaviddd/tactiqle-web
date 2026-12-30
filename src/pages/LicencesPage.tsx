@@ -29,7 +29,7 @@ export function LicencesPage() {
           <li><b>Maia-3</b> {t.licences.maia} <Dehors href="https://github.com/CSSLab/maia3">{t.licences.maiaSource}</Dehors></li>
         </ul>
       </Panel>
-      <Panel title={t.licences.others} note={<>{t.licences.othersNote(autres)} <a className="link" href="/licences.txt" target="_blank" rel="noreferrer">{t.licences.all}</a></>}>
+      <Panel title={t.licences.others} note={<>{t.licences.othersNote(autres)} <a className="link" href={`${import.meta.env.BASE_URL}licences.txt`} target="_blank" rel="noreferrer">{t.licences.all}</a></>}>
         <ul className="divide-y">
           {briques.filter((b) => b.nom !== 'stockfish').map((b) => (
             <li key={b.nom} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">

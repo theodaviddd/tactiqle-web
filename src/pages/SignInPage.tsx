@@ -23,6 +23,7 @@ export function LegalLinks({ account }: { account: Account }) {
 export function SignInPage({ account }: { account: Account }) {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
+  const [invited, setInvited] = useState(false)      // code donné de la main à la main : aucun mail à demander
   const digits = code.replace(/\s/g, '')
   const request = useMutation({ mutationFn: () => account.requestCode(email.trim()) })
   // On repart d'une page neuve : rien de ce qui était en mémoire ne passe d'un compte à l'autre.
@@ -30,21 +31,21 @@ export function SignInPage({ account }: { account: Account }) {
   return (
     <div className="page mx-auto max-w-lg space-y-6">
       <div className="flex items-center gap-2.5">
-        <img src="/chess-knight.svg" alt="" className="h-8 w-8 rounded-lg" />
+        <img src={`${import.meta.env.BASE_URL}chess-knight.svg`} alt="" className="h-8 w-8 rounded-lg" />
         <span className="display text-xl font-semibold">Tactiqle</span>
       </div>
       <h1>{t.account.signIn}</h1>
       <Panel>
-        {request.isSuccess ? (
+        {request.isSuccess || invited ? (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (digits.length === 6) enter.mutate() }}>
-            <p role="status" className="break-words">{t.account.codeSent(email.trim())}</p>
+            {!invited && <p role="status" className="break-words">{t.account.codeSent(email.trim())}</p>}
             <label className="block font-semibold" htmlFor="code">{t.account.code}</label>
             <div className="flex gap-2">
               <input id="code" className={field} value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus />
               <Button type="submit" disabled={enter.isPending || digits.length !== 6}>{t.account.enter}</Button>
             </div>
             <ErrorNote error={enter.error} />
-            <button type="button" className="link min-h-[2.75rem] text-sm" onClick={() => { setCode(''); enter.reset(); request.reset() }}>{t.account.otherEmail}</button>
+            <button type="button" className="link min-h-[2.75rem] text-sm" onClick={() => { setCode(''); setInvited(false); enter.reset(); request.reset() }}>{t.account.otherEmail}</button>
           </form>
         ) : (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (email.trim()) request.mutate() }}>
@@ -54,6 +55,7 @@ export function SignInPage({ account }: { account: Account }) {
             <Button type="submit" className="w-full" disabled={request.isPending || !email.trim()}>{t.account.getCode}</Button>
             <p className="text-sm text-muted-foreground">{t.account.emailUse}</p>
             <ErrorNote error={request.error} />
+            <button type="button" className="link min-h-[2.75rem] text-sm" disabled={!email.trim()} onClick={() => setInvited(true)}>{t.account.haveCode}</button>
           </form>
         )}
       </Panel>

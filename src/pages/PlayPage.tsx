@@ -149,7 +149,7 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
   return (
     <div className="page grid items-start gap-6 lg:grid-cols-[minmax(0,min(38rem,calc(100dvh-9rem)))_1fr] lg:gap-10">
       <div className="space-y-3">
-        <p className="flex items-center gap-2.5 font-semibold"><img src="/chess-knight.svg" alt="" className="h-7 w-7 rounded-lg" />Coach Tactiqle <span className="font-normal text-muted-foreground">{live.elo} Elo{live.elo <= HUMAN_MAX && ` ${t.play.inCadence[live.cadence]}`}</span></p>
+        <p className="flex items-center gap-2.5 font-semibold"><img src={`${import.meta.env.BASE_URL}chess-knight.svg`} alt="" className="h-7 w-7 rounded-lg" />Coach Tactiqle <span className="font-normal text-muted-foreground">{live.elo} Elo{live.elo <= HUMAN_MAX && ` ${t.play.inCadence[live.cadence]}`}</span></p>
         <Board fen={board.fen} lastMove={board.uci} orientation={live.user_color} movable={myTurn ? live.user_color : null}
           onMove={onMove} arrows={arrows} highlight={hint?.squares.length === 1 ? hint.squares : []} />
       </div>

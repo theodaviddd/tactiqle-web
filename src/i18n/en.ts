@@ -65,6 +65,7 @@ export const en: Texts = {
     why: 'Your games, puzzles and progress are kept in your account.',
     email: 'Email address',
     getCode: 'Get a code',
+    haveCode: 'I already have a code',
     emailUse: 'We use your address to send you this code and keep your account.',
     codeSent: (email: string) => `A six-digit code is on its way to ${email}. It can take a minute.`,
     code: 'Your code',

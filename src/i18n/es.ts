@@ -65,6 +65,7 @@ export const es: Texts = {
     why: 'Tus partidas, tus puzzles y tu progreso se guardan en tu cuenta.',
     email: 'Correo electrónico',
     getCode: 'Recibir un código',
+    haveCode: 'Ya tengo un código',
     emailUse: 'Tu dirección sirve para enviarte este código y mantener tu cuenta.',
     codeSent: (email: string) => `Un código de seis cifras va de camino a ${email}. Puede tardar un minuto.`,
     code: 'Código recibido',
