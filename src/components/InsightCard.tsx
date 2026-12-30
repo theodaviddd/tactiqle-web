@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Info, TrendingUp } from 'lucide-react'
 import type { Insight } from '@/api'
+import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 const kinds = {
-  good: { icon: TrendingUp, text: 'Point fort', className: 'text-good' },
-  info: { icon: Info, text: 'À savoir', className: 'text-muted-foreground' },
-  warning: { icon: AlertTriangle, text: 'À corriger', className: 'text-warning' },
+  good: { icon: TrendingUp, text: t.insight.good, className: 'text-good' },
+  info: { icon: Info, text: t.insight.info, className: 'text-muted-foreground' },
+  warning: { icon: AlertTriangle, text: t.insight.warning, className: 'text-warning' },
 }
 
 export function InsightCard({ insight, className }: { insight: Insight; className?: string }) {
@@ -20,7 +21,7 @@ export function InsightCard({ insight, className }: { insight: Insight; classNam
       {insight.game_ids.length > 0 && (
         <p className="mt-auto flex flex-wrap gap-2 pt-4">
           {insight.game_ids.map((id, i) => (
-            <Link key={id} to={`/games/${id}`} className="rounded-full bg-secondary px-3 py-1.5 text-sm font-semibold transition duration-200 hover:bg-primary hover:text-primary-foreground">Exemple {i + 1}</Link>
+            <Link key={id} to={`/games/${id}`} className="rounded-full bg-secondary px-3 py-1.5 text-sm font-semibold transition duration-200 hover:bg-primary hover:text-primary-foreground">{t.insight.example(i + 1)}</Link>
           ))}
         </p>
       )}

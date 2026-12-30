@@ -1,5 +1,6 @@
 /** Graphiques : une couleur pour toi, du gris pour les autres, et le détail au survol. */
 import { useLayoutEffect, useRef, useState } from 'react'
+import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { decimal } from '@/lib/format'
 
@@ -58,7 +59,7 @@ export function LineChart({ points, label, height = 230, ends, max }: {
 
   return (
     <figure>
-      <div ref={box} className="relative touch-pan-y" style={{ height }} role="img" tabIndex={0} aria-label={`${label}. Flèches pour parcourir.`}
+      <div ref={box} className="relative touch-pan-y" style={{ height }} role="img" tabIndex={0} aria-label={t.charts.keys(label)}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           setHover(Math.max(0, Math.min(last, Math.round(((e.clientX - r.left - left) / (width - left - right)) * last))))
@@ -115,7 +116,7 @@ export function Rows({ rows, max, middle }: { rows: Row[]; max?: number; middle?
       {rows.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
           <span className="min-w-0 font-medium">{r.name}{r.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{r.note}</span>}</span>
-          <span className="font-semibold tabular-nums">{r.text ?? (r.value === null ? '–' : `${r.value} %`)}</span>
+          <span className="font-semibold tabular-nums">{r.text ?? (r.value === null ? '–' : t.percent(r.value))}</span>
           <span aria-hidden className="relative col-span-2 h-2 rounded-full bg-secondary">
             {!!r.value && <span className="grow-x absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (100 * r.value) / top)}%`, background: r.tone ?? 'var(--series)' }} />}
             {middle !== undefined && <span className="absolute -inset-y-1 w-px bg-muted-foreground/60" style={{ left: `${(100 * middle) / top}%` }} />}
@@ -128,13 +129,13 @@ export function Rows({ rows, max, middle }: { rows: Row[]; max?: number; middle?
 }
 
 /** Colonnes ordonnées. `mark` : valeur de tes adversaires. */
-export function Columns({ items, unit = '%', height = 170 }: { items: { name: string; value: number; mark?: number; detail: string }[]; unit?: string; height?: number }) {
+export function Columns({ items, height = 170 }: { items: { name: string; value: number; mark?: number; detail: string }[]; height?: number }) {
   const top = Math.max(...items.flatMap((i) => [i.value, i.mark ?? 0]), 1) * 1.15
   const worst = Math.max(...items.map((i) => i.value))
   return (
     <ol className="flex gap-1.5 sm:gap-2.5">
       {items.map((i, n) => (
-        <li key={i.name} tabIndex={0} className="group relative min-w-0 flex-1 rounded-lg text-center" aria-label={`${i.name} : ${decimal(i.value)} ${unit}. ${i.detail}`}>
+        <li key={i.name} tabIndex={0} className="group relative min-w-0 flex-1 rounded-lg text-center" aria-label={`${t.pair(i.name, t.percent(decimal(i.value)))}. ${i.detail}`}>
           <span className="relative block border-b border-input" style={{ height }}>
             <span className="grow-y absolute inset-x-[12%] bottom-0 rounded-t-md transition-[height,filter] duration-500 ease-smooth group-hover:brightness-110"
               style={{ height: `${(100 * i.value) / top}%`, background: 'var(--series)', opacity: i.value === worst ? 1 : 0.62, animationDelay: `${n * 35}ms` }} />
@@ -161,14 +162,14 @@ export function Duel({ rows }: { rows: { key: string; name: string; hint: string
         return (
           <li key={r.key} className="grid gap-x-6 gap-y-2 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,15rem)_1fr_4.5rem] sm:items-center">
             <span className="min-w-0"><span className="block font-semibold">{r.name}</span><span className="block text-sm text-muted-foreground">{r.hint}</span></span>
-            <span className="relative mx-2 block h-8" role="img" aria-label={`Toi ${r.mine} %, tes adversaires ${r.theirs} %`}>
+            <span className="relative mx-2 block h-8" role="img" aria-label={t.charts.duel(t.percent(r.mine), t.percent(r.theirs))}>
               <span className="absolute inset-x-0 top-1/2 h-px bg-input" />
               <span className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full transition-all duration-500 ease-smooth" style={{ left: at(Math.min(r.mine, r.theirs)), width: `calc(${at(Math.max(r.mine, r.theirs))} - ${at(Math.min(r.mine, r.theirs))})`, background: gap >= 0 ? 'var(--series)' : 'var(--other)' }} />
               <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card transition-all duration-500 ease-smooth" style={{ left: at(r.theirs), background: 'var(--other)' }} />
               <span className="absolute top-1/2 h-[1.125rem] w-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card transition-all duration-500 ease-smooth" style={{ left: at(r.mine), background: 'var(--series)' }} />
             </span>
-            <span className="text-sm sm:text-right"><span className="font-semibold tabular-nums">{r.mine} %</span>
-              <span className={cn('ml-2 sm:ml-0 sm:block', !r.clear || !gap ? 'text-muted-foreground' : gap > 0 ? 'text-good' : 'text-destructive')}>{!r.clear || !gap ? `eux ${r.theirs} %` : `${gap > 0 ? '+' : '−'}${Math.abs(gap)} pts`}</span>
+            <span className="text-sm sm:text-right"><span className="font-semibold tabular-nums">{t.percent(r.mine)}</span>
+              <span className={cn('ml-2 sm:ml-0 sm:block', !r.clear || !gap ? 'text-muted-foreground' : gap > 0 ? 'text-good' : 'text-destructive')}>{!r.clear || !gap ? t.them(t.percent(r.theirs)) : `${gap > 0 ? '+' : '−'}${Math.abs(gap)} ${t.charts.points}`}</span>
             </span>
           </li>
         )
@@ -186,7 +187,7 @@ export function ErrorBoard({ squares }: { squares: number[] }) {
   const shown = hover ?? worst
   return (
     <div>
-      <div className="grid grid-cols-8 overflow-hidden rounded-xl" role="img" aria-label={`Erreurs par case d'arrivée. La plus touchée : ${name(worst)}, ${most} erreurs.`} onPointerLeave={() => setHover(null)}>
+      <div className="grid grid-cols-8 overflow-hidden rounded-xl" role="img" aria-label={t.charts.errorBoard(name(worst), most)} onPointerLeave={() => setHover(null)}>
         {Array.from({ length: 64 }, (_, n) => {
           const i = (7 - Math.floor(n / 8)) * 8 + (n % 8)
           return (
@@ -199,19 +200,19 @@ export function ErrorBoard({ squares }: { squares: number[] }) {
           )
         })}
       </div>
-      <p className="mt-3 text-[0.9375rem]"><strong>{name(shown)}</strong> : {squares[shown]} erreur{squares[shown] > 1 ? 's' : ''} sur {total}</p>
+      <p className="mt-3 text-[0.9375rem]"><strong>{name(shown)}</strong>{t.pair('', t.charts.errorsOf(squares[shown], total))}</p>
     </div>
   )
 }
 
 /** Points marqués selon le jour et le moment. Au-dessus de 50 % : bleu. En dessous : orange. */
 export function WeekGrid({ slots }: { slots: { day: string; part: string; games: number; score: number | null }[] }) {
-  const parts = ['Matin', 'Après-midi', 'Soir', 'Nuit']
+  const parts = [...new Set(slots.map((s) => s.part))]
   const days = [...new Set(slots.map((s) => s.day))]
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[20rem] table-fixed border-separate border-spacing-1 text-center text-sm">
-        <thead><tr><td className="w-12" />{parts.map((p) => <th key={p} className="pb-1 font-medium text-muted-foreground">{p}</th>)}</tr></thead>
+        <thead><tr><td className="w-12" />{parts.map((p) => <th key={p} className="pb-1 text-xs font-medium sm:text-sm text-muted-foreground">{p}</th>)}</tr></thead>
         <tbody>{days.map((day) => (
           <tr key={day}>
             <th className="pr-2 text-left font-medium text-muted-foreground">{day.slice(0, 3)}.</th>
@@ -220,9 +221,9 @@ export function WeekGrid({ slots }: { slots: { day: string; part: string; games:
               const enough = s.games >= 5 && s.score !== null
               const far = enough ? Math.min(1, Math.abs(s.score! - 50) / 25) : 0
               return (
-                <td key={part} title={`${day}, ${part.toLowerCase()} : ${s.games} partie${s.games > 1 ? 's' : ''}`} className="rounded-lg bg-secondary p-0">
+                <td key={part} title={t.pair(t.charts.slot(day, part.toLowerCase()), t.games(s.games))} className="rounded-lg bg-secondary p-0">
                   <span className="block rounded-lg py-2.5 tabular-nums" style={{ background: `color-mix(in oklab, ${enough && s.score! >= 50 ? 'var(--series)' : 'var(--below)'} ${Math.round(far * 55)}%, transparent)` }}>
-                    {enough ? <span className="font-semibold">{s.score}</span> : <span className="text-muted-foreground" aria-label="trop peu de parties">·</span>}
+                    {enough ? <span className="font-semibold">{s.score}</span> : <span className="text-muted-foreground" aria-label={t.charts.tooFew}>·</span>}
                   </span>
                 </td>
               )
@@ -238,7 +239,7 @@ export function WeekGrid({ slots }: { slots: { day: string; part: string; games:
 export function OutcomeBar({ wins, draws, losses, className }: { wins: number; draws: number; losses: number; className?: string }) {
   const total = wins + draws + losses || 1
   return (
-    <span className={cn('flex h-2.5 gap-0.5 overflow-hidden rounded-full', className)} role="img" aria-label={`${wins} victoires, ${draws} nulles, ${losses} défaites`}>
+    <span className={cn('flex h-2.5 gap-0.5 overflow-hidden rounded-full', className)} role="img" aria-label={t.outcomeBar(wins, draws, losses)}>
       {([[wins, 'var(--win)'], [draws, 'var(--draw)'], [losses, 'var(--critical)']] as const).map(([n, color], i) => n > 0 && (
         <span key={i} className="transition-[flex-grow] duration-500 ease-smooth" style={{ flexGrow: n / total, background: color }} />
       ))}

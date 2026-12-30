@@ -7,7 +7,8 @@ import { ErrorNote } from '@/components/Feedback'
 import { ChessComForm, PgnForm } from '@/components/ImportForms'
 import { Button } from '@/components/ui/button'
 import { Collapse, PageSkeleton, Panel, Segmented } from '@/components/ui/kit'
-import { cadenceNames, decimal, opponentOf, outcomeClass, outcomeText, plural } from '@/lib/format'
+import { locale, t } from '@/i18n'
+import { decimal, opponentOf, outcomeClass } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 const PAGE = 60
@@ -40,21 +41,21 @@ export function GamesPage() {
   return (
     <div className="page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1>Tes parties</h1>
+        <h1>{t.library.title}</h1>
         {status.username && (
           <Button variant="outline" onClick={() => sync.mutate()} disabled={sync.isPending}>
             <RefreshCw className={cn('mr-2 h-4 w-4', sync.isPending && 'animate-spin')} aria-hidden />
-            Récupérer les nouvelles
+            {t.library.sync}
           </Button>
         )}
       </div>
       {!empty && (
         <div className="flex flex-wrap gap-3">
-          <Segmented label="Filtre" className="no-scrollbar max-w-full overflow-x-auto" value={view} onChange={(v) => { setView(v); setLimit(PAGE) }}
-            options={[['all', 'Toutes'], ['win', 'Gagnées'], ['loss', 'Perdues'], ['draw', 'Nulles'], ['todo', 'À revoir']]} />
+          <Segmented label={t.library.filter} className="no-scrollbar max-w-full overflow-x-auto" value={view} onChange={(v) => { setView(v); setLimit(PAGE) }}
+            options={[['all', t.library.all], ['win', t.library.won], ['loss', t.library.lost], ['draw', t.library.drawn], ['todo', t.library.todo]]} />
           <label className="relative min-w-[13rem] flex-1 sm:max-w-xs">
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input value={search} onChange={(e) => { setSearch(e.target.value); setLimit(PAGE) }} placeholder="Adversaire ou ouverture" aria-label="Chercher un adversaire ou une ouverture"
+            <input value={search} onChange={(e) => { setSearch(e.target.value); setLimit(PAGE) }} placeholder={t.library.search} aria-label={t.library.searchLabel}
               className="h-11 w-full rounded-full border border-input bg-transparent pl-11 pr-4 transition-colors duration-200 placeholder:text-muted-foreground hover:border-foreground/40" />
           </label>
         </div>
@@ -62,11 +63,11 @@ export function GamesPage() {
       {(sync.error || (sync.data && !sync.data.added) || status.failed > 0) && (
         <div className="space-y-3">
           <ErrorNote error={sync.error} />
-          {sync.data && !sync.data.added && <p role="status" className="rise text-muted-foreground">Aucune nouvelle partie sur Chess.com.</p>}
+          {sync.data && !sync.data.added && <p role="status" className="rise text-muted-foreground">{t.library.nothingNew}</p>}
           {status.failed > 0 && (
             <p className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary px-4 py-3">
-              {plural(status.failed, 'analyse a échoué', 'analyses ont échoué')}.
-              <Button size="sm" variant="outline" onClick={() => retry.mutate()}>Réessayer</Button>
+              {t.library.failed(status.failed)}
+              <Button size="sm" variant="outline" onClick={() => retry.mutate()}>{t.library.retry}</Button>
             </p>
           )}
         </div>
@@ -79,14 +80,14 @@ export function GamesPage() {
             <ul className="panel divide-y overflow-hidden">{list.map((g) => <Row key={g.id} game={g} />)}</ul>
           </section>
         ))}
-        {!games.length && !empty && <p className="py-8 text-muted-foreground">Aucune partie ne correspond.</p>}
+        {!games.length && !empty && <p className="py-8 text-muted-foreground">{t.library.noMatch}</p>}
         {games.length >= limit && (
-          <div className="text-center"><Button variant="outline" onClick={() => setLimit(limit + PAGE)}>Voir plus de parties</Button></div>
+          <div className="text-center"><Button variant="outline" onClick={() => setLimit(limit + PAGE)}>{t.library.more}</Button></div>
         )}
       </div>
 
       <Panel>
-        <Collapse open={empty} summary={<span className="font-semibold">Importer d'autres parties</span>}>
+        <Collapse open={empty} summary={<span className="font-semibold">{t.library.importMore}</span>}>
           <div className="grid gap-8 px-1 pb-1 pt-6 md:grid-cols-2">
             <ChessComForm current={status.username} />
             <PgnForm defaultPlayer={status.username} />
@@ -100,9 +101,9 @@ export function GamesPage() {
 function dayName(day: string) {
   const date = new Date(day)
   const ago = Math.round((new Date(new Date().toDateString()).getTime() - date.getTime()) / 86_400_000)
-  if (ago === 0) return "Aujourd'hui"
-  if (ago === 1) return 'Hier'
-  const text = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
+  if (ago === 0) return t.library.today
+  if (ago === 1) return t.library.yesterday
+  const text = date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })
   return text[0].toUpperCase() + text.slice(1)
 }
 
@@ -111,22 +112,22 @@ function Row({ game: g }: { game: GameRow }) {
   const elo = g.user_color === 'black' ? g.white_elo : g.black_elo
   const body = (
     <>
-      <span className={cn('w-[4.5rem] shrink-0 font-semibold', outcomeClass(g.outcome))}>{g.outcome ? outcomeText[g.outcome] : g.result}</span>
+      <span className={cn('w-[4.5rem] shrink-0 font-semibold', outcomeClass(g.outcome))}>{g.outcome ? t.outcomes[g.outcome] : g.result}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{opponentOf(g)}{g.user_color && elo && <span className="ml-2 font-normal tabular-nums text-muted-foreground">{elo}</span>}</span>
         <span className="block truncate text-[0.9375rem] text-muted-foreground">
-          {[g.time_class && g.time_class in cadenceNames && cadenceNames[g.time_class as keyof typeof cadenceNames], g.opening].filter(Boolean).join(', ')}
+          {[g.time_class && g.time_class in t.cadences && t.cadences[g.time_class as keyof typeof t.cadences], g.opening].filter(Boolean).join(', ')}
         </span>
       </span>
       <span className="shrink-0 text-right">
         {g.status === 'done' && g.user_color ? (
           <>
-            <span className="block font-semibold tabular-nums">{accuracy === null ? '–' : `${decimal(accuracy)} %`}</span>
-            <span className="block text-[0.9375rem] text-muted-foreground">{plural(g.blunders ?? 0, 'gaffe')}</span>
+            <span className="block font-semibold tabular-nums">{accuracy === null ? '–' : t.percent(decimal(accuracy))}</span>
+            <span className="block text-[0.9375rem] text-muted-foreground">{t.blunders(g.blunders ?? 0)}</span>
           </>
-        ) : g.status === 'error' ? <span className="text-destructive">Échec</span>
+        ) : g.status === 'error' ? <span className="text-destructive">{t.library.error}</span>
           : g.status === 'done' ? null
-            : <span className="text-[0.9375rem] text-muted-foreground">En attente</span>}
+            : <span className="text-[0.9375rem] text-muted-foreground">{t.library.waiting}</span>}
       </span>
     </>
   )

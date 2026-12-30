@@ -1,4 +1,5 @@
 /** L'adversaire humain : ce que des joueurs d'un niveau donné joueraient dans une position. */
+import { t } from '@/i18n'
 import type { Question, Reply } from './maia.worker'
 
 let worker: Worker | null = null
@@ -11,7 +12,7 @@ function fail() {
   worker = null
   const lost = [...waiting.values()]
   waiting.clear()
-  lost.forEach((w) => w.reject(new Error('Ton adversaire n’a pas pu se charger. Vérifie ta connexion et réessaie.')))
+  lost.forEach((w) => w.reject(new Error(t.errorNotes.opponent)))
 }
 
 /** Charge le modèle (45 Mo, une seule fois, puis gardé par le navigateur) avant d'en avoir besoin. */

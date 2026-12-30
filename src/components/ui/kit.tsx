@@ -1,6 +1,7 @@
 /** Petites briques communes à tous les écrans. */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 /** Position du bouton actif, pour y faire glisser un repère. */
@@ -83,7 +84,7 @@ export function Stat({ label, value, note, tone }: { label: string; value: React
 /** Forme de la page à venir, pour ne jamais montrer d'écran vide. */
 export function PageSkeleton({ board = false }: { board?: boolean }) {
   return (
-    <div role="status" aria-label="Chargement" className="appear space-y-6" style={{ animationDelay: '120ms' }}>
+    <div role="status" aria-label={t.loading} className="appear space-y-6" style={{ animationDelay: '120ms' }}>
       <div className="skeleton h-10 w-64" />
       {board ? (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,36rem)_1fr]"><div className="skeleton aspect-square" /><div className="skeleton h-64" /></div>

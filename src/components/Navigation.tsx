@@ -1,17 +1,18 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BarChart3, CalendarCheck, Library, Puzzle, Swords } from 'lucide-react'
+import { BarChart3, CalendarCheck, Library, Puzzle, Settings, Swords } from 'lucide-react'
 import { api } from '@/api'
+import { t } from '@/i18n'
 import { AnalysisStatus } from '@/components/AnalysisStatus'
 import { useSlider } from '@/components/ui/kit'
 import { cn } from '@/lib/utils'
 
 const items = [
-  { to: '/', label: "Aujourd'hui", icon: CalendarCheck },
-  { to: '/play', label: 'Jouer', icon: Swords },
-  { to: '/puzzles', label: 'Puzzles', icon: Puzzle },
-  { to: '/games', label: 'Parties', icon: Library },
-  { to: '/insights', label: 'Analyses', icon: BarChart3 },
+  { to: '/', label: t.nav.today, icon: CalendarCheck },
+  { to: '/play', label: t.nav.play, icon: Swords },
+  { to: '/puzzles', label: t.nav.puzzles, icon: Puzzle },
+  { to: '/games', label: t.nav.games, icon: Library },
+  { to: '/insights', label: t.nav.insights, icon: BarChart3 },
 ]
 const current = (pathname: string) => items.slice(1).find((i) => pathname.startsWith(i.to))?.to ?? (pathname === '/' ? '/' : '')
 
@@ -19,7 +20,7 @@ function Links({ bottom = false }: { bottom?: boolean }) {
   const active = current(useLocation().pathname)
   const { box, at } = useSlider(active)
   return (
-    <nav aria-label="Navigation principale">
+    <nav aria-label={t.nav.label}>
       <div ref={box} className={cn('relative', bottom ? 'flex' : 'space-y-1')}>
         {at && <span aria-hidden className="absolute rounded-xl transition-all duration-300 ease-smooth" style={{ ...at, background: 'var(--field-soft)' }} />}
         {items.map(({ to, label, icon: Icon }) => (
@@ -38,10 +39,16 @@ function Links({ bottom = false }: { bottom?: boolean }) {
 export function Navigation() {
   const { data: status } = useQuery({ queryKey: ['status'], queryFn: api.status })
   const brand = (
-    <NavLink to="/" className="flex items-center gap-2.5">
-      <img src="/chess-knight.svg" alt="" className="h-8 w-8 rounded-lg" />
-      <span className="display text-xl font-semibold">Tactiqle</span>
-    </NavLink>
+    <div className="flex items-center justify-between">
+      <NavLink to="/" className="flex items-center gap-2.5">
+        <img src="/chess-knight.svg" alt="" className="h-8 w-8 rounded-lg" />
+        <span className="display text-xl font-semibold">Tactiqle</span>
+      </NavLink>
+      <NavLink to="/settings" aria-label={t.nav.settings} title={t.nav.settings}
+        className={({ isActive }) => cn('-my-1.5 -mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-200 hover:text-white', isActive ? 'text-white' : 'text-[color:var(--field-muted)]')}>
+        <Settings className="h-5 w-5" aria-hidden />
+      </NavLink>
+    </div>
   )
   return (
     <>

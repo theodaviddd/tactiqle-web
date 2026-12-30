@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Square } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import type { Color } from '@/api'
+import { t } from '@/i18n'
 
 interface Props {
   fen: string
@@ -85,9 +86,9 @@ export function Board({ fen, orientation, movable = null, onMove, lastMove, arro
         />
       )}
       {promotion && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 appear" role="dialog" aria-label="Choisis la promotion">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 appear" role="dialog" aria-label={t.board.promotion}>
           <div className="rise flex gap-1 rounded-2xl bg-raised p-2">
-            {([['q', '♛', 'Dame'], ['r', '♜', 'Tour'], ['b', '♝', 'Fou'], ['n', '♞', 'Cavalier']] as const).map(([p, glyph, name]) => (
+            {([['q', '♛', t.board.queen], ['r', '♜', t.board.rook], ['b', '♝', t.board.bishop], ['n', '♞', t.board.knight]] as const).map(([p, glyph, name]) => (
               <button
                 key={p} aria-label={name} className="h-14 w-14 rounded-xl text-4xl transition hover:bg-accent active:scale-95"
                 onClick={() => { onMove?.(promotion.from + promotion.to + p); setPromotion(null) }}

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
+import { t } from '@/i18n'
+import { account, type Account } from '@/lib/account'
 import { runAnalysis } from '@/lib/analysis'
 import { Navigation } from '@/components/Navigation'
 import { TodayPage } from '@/pages/TodayPage'
@@ -11,6 +13,8 @@ import { GamesPage } from '@/pages/GamesPage'
 import { ReviewPage } from '@/pages/ReviewPage'
 import { InsightsPage } from '@/pages/InsightsPage'
 import { LicencesPage } from '@/pages/LicencesPage'
+import { SettingsPage } from '@/pages/SettingsPage'
+import { SignInPage } from '@/pages/SignInPage'
 
 const SYNC_EVERY = 30 * 60 * 1000
 /** Pendant une longue analyse, on ne recalcule pas les pages à chaque partie : elles bougeraient sans cesse. */
@@ -62,7 +66,35 @@ function useBackgroundSync() {
   }, [ready, client])
 }
 
+function Footer() {
+  return (
+    <footer className="mx-auto max-w-[75rem] px-4 pb-8 text-sm text-muted-foreground sm:px-8">
+      {t.footer.engines}{' '}
+      <a className="link text-inherit" href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a> {t.and} <a className="link text-inherit" href="https://github.com/CSSLab/maia3" target="_blank" rel="noreferrer">Maia-3</a>, {t.footer.free} {t.footer.independent} <Link className="link text-inherit" to="/licences">{t.footer.licences}</Link>
+    </footer>
+  )
+}
+
+/** Version hébergée, sans connexion : aucune requête ne part. Les licences restent lisibles. */
+function SignedOut({ account }: { account: Account }) {
+  return (
+    <>
+      <main className="px-4 pb-10 pt-6 sm:px-8 lg:pt-10">
+        <Routes>
+          <Route path="/licences" element={<LicencesPage />} />
+          <Route path="*" element={<SignInPage account={account} />} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
 export default function App() {
+  return account && !account.signedIn() ? <SignedOut account={account} /> : <Coach />
+}
+
+function Coach() {
   useBackgroundSync()
   const { pathname } = useLocation()
   const screen = pathname.startsWith('/insights') ? '/insights' : pathname
@@ -78,14 +110,12 @@ export default function App() {
           <Route path="/games" element={<GamesPage />} />
           <Route path="/games/:id" element={<ReviewPage />} />
           <Route path="/insights/:topic?" element={<InsightsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="/licences" element={<LicencesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer className="mx-auto max-w-[75rem] px-4 pb-8 text-sm text-muted-foreground sm:px-8">
-        Analyses calculées sur ton appareil par{' '}
-        <a className="link text-inherit" href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a> et <a className="link text-inherit" href="https://github.com/CSSLab/maia3" target="_blank" rel="noreferrer">Maia-3</a>, logiciels libres. <Link className="link text-inherit" to="/licences">Licences et code source</Link>
-      </footer>
+      <Footer />
     </div>
   )
 }

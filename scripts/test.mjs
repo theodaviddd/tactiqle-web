@@ -1,0 +1,90 @@
+// Tests de l'interface, sans dépendance de plus : Vite charge le TypeScript, Node vérifie. `npm test`
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { after, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'de-DE' }, configurable: true })
+
+const vite = await createServer({ root, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { disabled: true } })
+after(() => vite.close())
+const { texts, pickLanguage, language } = await vite.ssrLoadModule('/src/i18n/index.ts')
+
+/** Toutes les feuilles d'un dictionnaire : « play.title » → texte ou fonction. */
+const leaves = (node, at = '') => Object.entries(node).flatMap(([key, value]) =>
+  value && typeof value === 'object' ? leaves(value, `${at}${key}.`) : [[at + key, value]])
+
+test('les trois langues ont les mêmes clés et les mêmes variables', () => {
+  const [fr, en, es] = [texts.fr, texts.en, texts.es].map((d) => new Map(leaves(d)))
+  assert.ok(fr.size > 250)
+  for (const [name, other] of [['en', en], ['es', es]]) {
+    assert.deepEqual([...other.keys()].sort(), [...fr.keys()].sort(), name)
+    for (const [key, value] of fr) {
+      assert.equal(typeof other.get(key), typeof value, `${name} ${key}`)
+      if (typeof value !== 'function') { assert.ok(value.trim() && other.get(key).trim(), `${name} ${key}`); continue }
+      assert.equal(other.get(key).length, value.length, `${name} ${key}`)
+    }
+  }
+  for (const [name, dictionary] of [['fr', fr], ['en', en], ['es', es]]) {
+    for (const [key, value] of dictionary) {
+      if (typeof value !== 'function') continue
+      const given = Array.from({ length: value.length }, (_, i) => 7001 + i)
+      const text = value(...given)
+      for (const n of given) assert.ok(text.includes(String(n)), `${name} ${key} oublie une variable : ${text}`)
+    }
+  }
+})
+
+test('compte : code dans la langue de l’app, session gardée, erreurs traduites', async () => {
+  const { account, createAccount } = await vite.ssrLoadModule('/src/lib/account.ts')
+  assert.equal(account, null) // éteint sans réglage
+  const memory = new Map(), calls = []
+  const store = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: (k) => memory.delete(k) }
+  let answer = () => new Response(null, { status: 204 })
+  const service = createAccount('https://exemple.test/socle', async (url, init) => { calls.push([init.method, url, init.body && JSON.parse(init.body), init.headers]); return answer() }, store)
+
+  await service.requestCode('a@exemple.test')
+  assert.deepEqual(calls[0].slice(0, 3), ['POST', 'https://exemple.test/socle/tactiqle/code', { email: 'a@exemple.test', langue: 'en' }])
+  assert.equal(service.signedIn(), false)
+  answer = () => Response.json({ erreur: 'Code faux' }, { status: 401 })
+  await assert.rejects(service.enter('a@exemple.test', '123456'), { message: texts.en.account.badCode })
+  answer = () => Response.json({ jeton: 'x'.repeat(43), id: 'a'.repeat(24) })
+  await service.enter('a@exemple.test', '123456')
+  assert.equal(service.token(), 'x'.repeat(43))
+  service.refused('un-ancien-jeton')
+  assert.equal(service.signedIn(), true)
+  answer = () => { throw new TypeError('réseau') }
+  await assert.rejects(service.profile(), { message: texts.en.account.offline })
+  assert.equal(calls.at(-1)[3].Authorization, `Bearer ${'x'.repeat(43)}`)
+  await service.signOut() // sans réseau, on sort quand même
+  assert.equal(service.signedIn(), false)
+})
+
+test('chaque langue suit sa typographie', () => {
+  for (const [key, value] of leaves(texts.en)) assert.doesNotMatch(typeof value === 'function' ? value(1, 2, 3, 4) : value, /\d %| [:?!]/, key)
+  assert.equal(texts.fr.percent(12), '12 %')
+  assert.equal(texts.fr.games(0), '0 partie')
+  assert.equal(texts.en.games(0), '0 games')
+  assert.equal(texts.es.games(1), '1 partida')
+})
+
+test('la langue vient du choix, puis de l’appareil, puis de l’anglais', () => {
+  assert.equal(pickLanguage('es', 'fr-FR'), 'es')
+  assert.equal(pickLanguage(null, 'fr-CA'), 'fr')
+  assert.equal(pickLanguage('klingon', 'es-MX'), 'es')
+  assert.equal(pickLanguage(null, 'de-DE'), 'en')
+  assert.equal(pickLanguage(null, ''), 'en')
+  assert.equal(language, 'en')
+})
+
+test('aucun texte français écrit en dur dans les écrans', () => {
+  const files = readdirSync(path.join(root, 'src'), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !f.includes('i18n'))
+  assert.ok(files.length > 20)
+  for (const file of files) {
+    const code = readFileSync(path.join(root, 'src', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '')
+    assert.doesNotMatch(code, /[éèêàçùôûîœ]/i, file)
+  }
+})

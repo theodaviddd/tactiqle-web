@@ -1,6 +1,7 @@
 /** File d'analyse : tant qu'un onglet est ouvert, il analyse les parties en attente. */
 import { useSyncExternalStore } from 'react'
 import { api } from '@/api'
+import { t } from '@/i18n'
 
 interface State {
   running: boolean
@@ -68,7 +69,7 @@ export async function runAnalysis(onProgress: () => void) {
     else await drain(onProgress)
     set({ running: false })
   } catch (e) {
-    set({ running: false, error: e instanceof Error ? e.message : 'Analyse interrompue.' })
+    set({ running: false, error: e instanceof Error ? e.message : t.errorNotes.analysis })
   }
   onProgress()
 }

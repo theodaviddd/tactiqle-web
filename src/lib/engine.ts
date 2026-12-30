@@ -7,6 +7,7 @@
  */
 import scriptUrl from 'stockfish/bin/stockfish-19-lite-single.js?url'
 import wasmUrl from 'stockfish/bin/stockfish-19-lite-single.wasm?url'
+import { t } from '@/i18n'
 import { humanPolicy } from './human'
 
 type StockfishRequest = { key: string; fen: string } & ({ nodes: number; multipv: number } | { elo: number })
@@ -23,7 +24,7 @@ const TIMEOUT = 60_000
 const CACHE_SIZE = 2000
 
 class EngineError extends Error {
-  constructor() { super('Stockfish ne démarre pas dans ce navigateur. Recharge la page, ou essaie un navigateur plus récent.') }
+  constructor() { super(t.errorNotes.engine) }
 }
 
 class Engine {

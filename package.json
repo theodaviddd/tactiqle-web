@@ -9,6 +9,7 @@
     "licences": "node scripts/licences.mjs",
     "prebuild": "node scripts/licences.mjs",
     "build": "tsc && vite build",
+    "test": "node scripts/test.mjs",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

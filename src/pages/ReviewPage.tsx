@@ -9,7 +9,8 @@ import { Legend } from '@/components/charts'
 import { ErrorNote } from '@/components/Feedback'
 import { Button } from '@/components/ui/button'
 import { PageSkeleton, Panel, Segmented } from '@/components/ui/kit'
-import { decimal, evalText, labels, outcomeText, phaseNames, plural, shortDate } from '@/lib/format'
+import { t } from '@/i18n'
+import { decimal, evalText, labels, shortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 export function ReviewPage() {
@@ -20,7 +21,7 @@ export function ReviewPage() {
   })
   if (error) return <ErrorNote error={error} />
   if (!game) return <PageSkeleton board />
-  if (game.status !== 'done') return <Panel title={`${game.white} – ${game.black}`} note={game.status === 'error' ? "L'analyse de cette partie a échoué." : "Cette partie est encore en cours d'analyse. Elle s'ouvrira ici dès que c'est prêt."} />
+  if (game.status !== 'done') return <Panel title={`${game.white} – ${game.black}`} note={game.status === 'error' ? t.review.failed : t.review.pending} />
   return <Review key={game.id} game={game} />
 }
 
@@ -76,25 +77,25 @@ function Review({ game }: { game: GameReport }) {
       <header>
         <h1 className="break-words">{game.white} – {game.black}</h1>
         <p className="mt-2 text-muted-foreground">
-          {[game.outcome ? outcomeText[game.outcome] : game.result, shortDate(game.played_at), game.opening].filter(Boolean).join(', ')}
-          {game.url && <>. <a className="link" href={game.url} target="_blank" rel="noreferrer">Voir sur Chess.com</a></>}
+          {[game.outcome ? t.outcomes[game.outcome] : game.result, shortDate(game.played_at), game.opening].filter(Boolean).join(', ')}
+          {game.url && <>. <a className="link" href={game.url} target="_blank" rel="noreferrer">{t.review.onChessCom}</a></>}
         </p>
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,min(38rem,calc(100dvh-15rem)))_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8 xl:gap-x-10">
         <div>
           <div className="flex gap-2.5">
-            <EvalBar win={move ? move.win : 50} text={move ? evalText(move.cp, move.mate) : '0,0'} bottom={me} />
+            <EvalBar win={move ? move.win : 50} text={move ? evalText(move.cp, move.mate) : decimal(0)} bottom={me} />
             <div className="min-w-0 flex-1"><Board fen={fen} orientation={me} lastMove={move?.uci} arrows={arrows} /></div>
           </div>
           <div className="mt-3 flex items-center justify-center gap-1">
-            <Button variant="ghost" size="icon" className={control} aria-label="Début" onClick={() => go(0)}><ChevronFirst className="h-5 w-5" /></Button>
-            <Button variant="ghost" size="icon" className={control} aria-label="Coup précédent" onClick={() => go(ply - 1)}><ChevronLeft className="h-6 w-6" /></Button>
-            <Button size="icon" aria-label={playing ? 'Pause' : 'Faire défiler la partie'} onClick={() => { if (!playing && ply >= moves.length) setPly(0); setPlaying(!playing) }}>
+            <Button variant="ghost" size="icon" className={control} aria-label={t.review.first} onClick={() => go(0)}><ChevronFirst className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" className={control} aria-label={t.review.previous} onClick={() => go(ply - 1)}><ChevronLeft className="h-6 w-6" /></Button>
+            <Button size="icon" aria-label={playing ? t.review.pause : t.review.play} onClick={() => { if (!playing && ply >= moves.length) setPly(0); setPlaying(!playing) }}>
               {playing ? <Pause className="h-5 w-5" /> : <Play className="ml-0.5 h-5 w-5" />}
             </Button>
-            <Button variant="ghost" size="icon" className={control} aria-label="Coup suivant" onClick={() => go(ply + 1)}><ChevronRight className="h-6 w-6" /></Button>
-            <Button variant="ghost" size="icon" className={control} aria-label="Fin" onClick={() => go(moves.length)}><ChevronLast className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" className={control} aria-label={t.review.next} onClick={() => go(ply + 1)}><ChevronRight className="h-6 w-6" /></Button>
+            <Button variant="ghost" size="icon" className={control} aria-label={t.review.last} onClick={() => go(moves.length)}><ChevronLast className="h-5 w-5" /></Button>
           </div>
         </div>
 
@@ -104,14 +105,14 @@ function Review({ game }: { game: GameReport }) {
               <div key={ply} className="appear"><MoveComment move={move} /></div>
             </section>
           )}
-          {next && <Button className="self-start" variant={move ? 'outline' : 'default'} onClick={() => go(next.ply)}>{move && isError(move) ? 'Erreur suivante' : 'Aller à ma prochaine erreur'}</Button>}
-          <Segmented label="Vue" className="w-fit" value={tab} onChange={setTab} options={[['summary', 'Résumé'], ['moves', 'Coups']]} />
+          {next && <Button className="self-start" variant={move ? 'outline' : 'default'} onClick={() => go(next.ply)}>{move && isError(move) ? t.review.nextError : t.review.goToError}</Button>}
+          <Segmented label={t.review.view} className="w-fit" value={tab} onChange={setTab} options={[['summary', t.review.summary], ['moves', t.review.moves]]} />
           <div key={tab} className="appear">
             {tab === 'summary' && report ? <Summary report={report} me={me} known={!!game.user_color} names={game} errors={mine.length} ply={ply} onPick={go} />
               : <MoveList moves={moves} ply={ply} onPick={go} />}
           </div>
         </div>
-        <Panel className="lg:col-start-1 lg:row-start-2" title="Le film de la partie">
+        <Panel className="lg:col-start-1 lg:row-start-2" title={t.review.film}>
           <GameChart moves={moves} errors={mine} me={me} known={!!game.user_color} ply={ply} onPick={go} />
         </Panel>
       </div>
@@ -124,7 +125,7 @@ function EvalBar({ win, text, bottom }: { win: number; text: string; bottom: Col
   const white = Math.max(3, Math.min(97, win))
   return (
     <div className={cn('flex w-3.5 shrink-0 overflow-hidden rounded-full bg-[#17323a] ring-1 ring-border sm:w-4', bottom === 'white' ? 'flex-col-reverse' : 'flex-col')}
-      role="img" aria-label={`Chances de gain des blancs : ${Math.round(win)} %, évaluation ${text}`} title={text}>
+      role="img" aria-label={t.review.evalBar(t.percent(Math.round(win)), text)} title={text}>
       <span className="block w-full bg-[#f4f8f8] transition-[height] duration-500 ease-smooth" style={{ height: `${white}%` }} />
     </div>
   )
@@ -136,28 +137,28 @@ function Summary({ report, me, known, names, errors, ply, onPick }: {
   const other: Color = me === 'white' ? 'black' : 'white'
   const [left, right] = [report.sides[me], report.sides[other]]
   const lines = [
-    ['Meilleurs coups', left.labels.best, right.labels.best], ['Imprécisions', left.labels.inaccuracy, right.labels.inaccuracy],
-    ['Erreurs', left.labels.mistake, right.labels.mistake], ['Gaffes', left.labels.blunder, right.labels.blunder],
+    [t.review.best, left.labels.best, right.labels.best], [t.review.inaccuracies, left.labels.inaccuracy, right.labels.inaccuracy],
+    [t.review.mistakes, left.labels.mistake, right.labels.mistake], [t.review.blunders, left.labels.blunder, right.labels.blunder],
     ...(['opening', 'middlegame', 'endgame'] as const).filter((p) => left.phases[p] !== null || right.phases[p] !== null)
-      .map((p) => [phaseNames[p], left.phases[p] === null ? '–' : `${left.phases[p]} %`, right.phases[p] === null ? '–' : `${right.phases[p]} %`]),
-    ...(left.spent !== null && right.spent !== null ? [['Temps par coup', `${decimal(left.spent)} s`, `${decimal(right.spent)} s`]] : []),
+      .map((p) => [t.phases[p], ...[left, right].map((side) => { const value = side.phases[p]; return value === null ? '–' : t.percent(value) })]),
+    ...(left.spent !== null && right.spent !== null ? [[t.review.time, `${decimal(left.spent)} s`, `${decimal(right.spent)} s`]] : []),
   ] as [string, React.ReactNode, React.ReactNode][]
   return (
     <div className="space-y-5">
       <section className="panel p-5 sm:p-6">
         {report.story.length > 0
           ? <p className="text-lg leading-relaxed">{report.story.join(' ')}</p>
-          : <p className="text-lg">{errors ? `${plural(errors, 'moment')} à revoir.` : 'Aucune erreur sérieuse. Belle partie.'}</p>}
+          : <p className="text-lg">{errors ? t.review.toReview(errors) : t.review.clean}</p>}
         {report.moments.length > 0 && (
           <>
-            <h2 className="mt-5 text-base">Moments clés, en chances de gain perdues</h2>
+            <h2 className="mt-5 text-base">{t.review.keyMoments}</h2>
             <ul className="mt-2 grid grid-cols-2 gap-2">
               {report.moments.map((m) => (
                 <li key={m.ply}>
                   <button onClick={() => onPick(m.ply)} aria-current={m.ply === ply || undefined}
                     className={cn('h-full w-full rounded-xl px-3 py-2 text-left transition duration-200 active:scale-[0.97]', m.ply === ply ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-accent')}>
                     <span className="block font-semibold">{m.text}{labels[m.label].mark}</span>
-                    <span className={cn('block text-sm', m.ply !== ply && 'text-muted-foreground')}>{known ? (m.color === me ? 'Toi' : 'Adversaire') : m.color === 'white' ? 'Blancs' : 'Noirs'}, −{m.drop} %</span>
+                    <span className={cn('block text-sm', m.ply !== ply && 'text-muted-foreground')}>{known ? (m.color === me ? t.you : t.review.opponent) : m.color === 'white' ? t.white : t.black}, −{t.percent(m.drop)}</span>
                   </button>
                 </li>
               ))}
@@ -165,15 +166,15 @@ function Summary({ report, me, known, names, errors, ply, onPick }: {
           </>
         )}
         {report.lesson && known && (
-          <p className="mt-5 border-t pt-4"><strong>À retenir, {report.lesson.name.toLowerCase()} : </strong>{report.lesson.advice}</p>
+          <p className="mt-5 border-t pt-4"><strong>{t.review.lesson(report.lesson.name.toLowerCase())} </strong>{report.lesson.advice}</p>
         )}
       </section>
       <section className="panel p-5 sm:p-6">
         <table className="w-full table-fixed text-center">
           <thead>
             <tr>
-              <th className="pb-3 align-bottom font-semibold"><span className="block truncate">{known ? 'Toi' : names[me]}</span></th>
-              <th className="w-[42%] pb-3 align-bottom text-sm font-normal text-muted-foreground">Précision</th>
+              <th className="pb-3 align-bottom font-semibold"><span className="block truncate">{known ? t.you : names[me]}</span></th>
+              <th className="w-[42%] pb-3 align-bottom text-sm font-normal text-muted-foreground">{t.review.accuracy}</th>
               <th className="pb-3 align-bottom font-semibold"><span className="block truncate">{names[other]}</span></th>
             </tr>
           </thead>
@@ -202,11 +203,11 @@ function MoveComment({ move }: { move: MoveRow }) {
       </div>
       {move.comment
         ? <p className="mt-2">{move.comment}</p>
-        : <p className="mt-2 text-muted-foreground">{move.label === 'good' && move.best_san ? `${move.best_san} était un peu plus précis.` : 'Rien à redire.'}</p>}
+        : <p className="mt-2 text-muted-foreground">{move.label === 'good' && move.best_san ? t.review.slightlyBetter(move.best_san) : t.review.fine}</p>}
       {move.comment && (
         <dl className="mt-3 space-y-1 text-[0.9375rem]">
-          {move.best_line && <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">À jouer</dt><dd className="min-w-0">{move.best_line}</dd></div>}
-          {move.refutation && <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">La suite</dt><dd className="min-w-0">{move.refutation}</dd></div>}
+          {move.best_line && <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">{t.review.toPlay}</dt><dd className="min-w-0">{move.best_line}</dd></div>}
+          {move.refutation && <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted-foreground">{t.review.line}</dt><dd className="min-w-0">{move.refutation}</dd></div>}
         </dl>
       )}
     </>
@@ -259,12 +260,12 @@ function GameChart({ moves, errors, me, known, ply, onPick }: { moves: MoveRow[]
   return (
     <div>
       <p className="mb-3 min-h-[1.5rem] text-muted-foreground tabular-nums">
-        {current ? <><strong className="text-foreground">{Math.ceil(current.ply / 2)}{current.color === 'white' ? '.' : '...'} {current.san}</strong>, {Math.round(wins[shown])} % de chances pour {known ? 'toi' : me === 'white' ? 'les blancs' : 'les noirs'}{current.spent !== null && `, joué en ${decimal(current.spent, current.spent < 10 ? 1 : 0)} s`}</>
-          : 'Survole ou touche la courbe pour parcourir la partie.'}
+        {current ? <><strong className="text-foreground">{Math.ceil(current.ply / 2)}{current.color === 'white' ? '.' : '...'} {current.san}</strong>, {t.review.chances(t.percent(Math.round(wins[shown])))} {known ? t.review.forYou : me === 'white' ? t.review.forWhite : t.review.forBlack}{current.spent !== null && t.review.playedIn(decimal(current.spent, current.spent < 10 ? 1 : 0))}</>
+          : t.review.hover}
       </p>
       <div className="relative cursor-pointer touch-pan-y" onPointerMove={(e) => setHover(at(e))} onPointerLeave={() => setHover(null)} onPointerDown={(e) => onPick(at(e))}>
         <div className="relative">
-          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-40 w-full overflow-visible" role="img" aria-label="Courbe des chances de gain">
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="block h-40 w-full overflow-visible" role="img" aria-label={t.review.curve}>
             {[0, 50, 100].map((v) => <line key={v} x1={0} x2={W} y1={H - (v / 100) * H} y2={H - (v / 100) * H} stroke="var(--grid)" vectorEffect="non-scaling-stroke" />)}
             <path d={`${path}L${W},${H}L0,${H}Z`} fill="var(--series)" opacity={0.12} />
             <path d={path} fill="none" stroke="var(--series)" strokeWidth={2.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -288,9 +289,9 @@ function GameChart({ moves, errors, me, known, ply, onPick }: { moves: MoveRow[]
       </div>
       <div className="mt-3">
         <Legend items={[
-          { name: known ? 'Tes chances de gain' : `Chances des ${me === 'white' ? 'blancs' : 'noirs'}`, color: 'var(--series)', line: true },
-          { name: 'Erreurs à revoir', color: 'var(--critical)' },
-          ...(slowest > 0 ? [{ name: known ? 'En bas : ton temps par coup' : 'En bas : temps par coup', color: 'var(--series)' }, { name: known ? 'Temps adverse' : 'Autre camp', color: 'var(--other)' }] : []),
+          { name: known ? t.review.yourChances : me === 'white' ? t.review.whiteChances : t.review.blackChances, color: 'var(--series)', line: true },
+          { name: t.review.errorsToReview, color: 'var(--critical)' },
+          ...(slowest > 0 ? [{ name: known ? t.review.yourTime : t.review.anyTime, color: 'var(--series)' }, { name: known ? t.review.theirTime : t.review.otherSide, color: 'var(--other)' }] : []),
         ]} />
       </div>
     </div>

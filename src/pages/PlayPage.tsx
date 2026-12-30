@@ -8,12 +8,12 @@ import { Board } from '@/components/Board'
 import { ErrorNote } from '@/components/Feedback'
 import { PageSkeleton, Segmented } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
-import { labels, outcomeText } from '@/lib/format'
+import { t } from '@/i18n'
+import { labels } from '@/lib/format'
 import { warmUp } from '@/lib/engine'
 import { prepareHuman } from '@/lib/human'
 import { cn } from '@/lib/utils'
 
-const rivals: Record<Rival, string> = { rapid: 'Rapide', blitz: 'Blitz' }
 const HUMAN_MAX = 2000       // même limite que `engine.py`
 const REPLY_DELAY = 700      // ms : une réponse instantanée se lit mal sur l'échiquier
 
@@ -56,35 +56,35 @@ function Setup({ focus, onStart }: { focus?: string; onStart: (l: Live) => void 
   return (
     <div className="page grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
       <div>
-        <h1 className="sm:text-5xl sm:leading-[1.05]">Joue contre moi</h1>
+        <h1 className="sm:text-5xl sm:leading-[1.05]">{t.play.title}</h1>
         <p className="mt-3 max-w-prose text-lg text-muted-foreground">
-          Je joue comme {rival?.known ? 'les adversaires que tu croises sur Chess.com' : 'un vrai joueur de ton niveau'} : mêmes coups naturels, mêmes erreurs.
-          {focus && ` Pendant la partie, je surveille surtout ton axe de travail : ${focus.toLowerCase()}.`}
+          {rival?.known ? t.play.likeKnown : t.play.likeHuman}
+          {focus && ` ${t.play.focus(focus.toLowerCase())}`}
         </p>
         <div className="panel mt-7 space-y-7 p-5 sm:p-7">
-          <Choice legend="Tu joues" value={color} onChange={setColor}
-            options={[['white', 'Les blancs'], ['random', 'Au hasard'], ['black', 'Les noirs']]} />
-          <Choice legend="Mon rôle" value={guided ? 'guided' : 'silent'} onChange={(v) => setGuided(v === 'guided')}
-            options={[['guided', 'Je te conseille'], ['silent', 'Je me tais']]}
-            hint={guided ? 'Je te préviens avant une grosse erreur et je te montre mes menaces.' : 'Aucune aide pendant la partie, juste l’analyse à la fin.'} />
+          <Choice legend={t.play.youPlay} value={color} onChange={setColor}
+            options={[['white', t.play.white], ['random', t.play.random], ['black', t.play.black]]} />
+          <Choice legend={t.play.role} value={guided ? 'guided' : 'silent'} onChange={(v) => setGuided(v === 'guided')}
+            options={[['guided', t.play.guided], ['silent', t.play.silent]]}
+            hint={guided ? t.play.guidedNote : t.play.silentNote} />
           {status && status.levels.length > 1 && (
-            <Choice legend="Je joue comme tes adversaires en" value={rival!.cadence} onChange={(c) => { setCadence(c); setElo(null) }}
-              options={status.levels.map((l) => [l.cadence, rivals[l.cadence]])} />
+            <Choice legend={t.play.likeIn} value={rival!.cadence} onChange={(c) => { setCadence(c); setElo(null) }}
+              options={status.levels.map((l) => [l.cadence, t.cadences[l.cadence]])} />
           )}
           <div>
             <label htmlFor="elo" className="flex items-baseline justify-between gap-3 font-semibold">
-              Mon niveau <span><span className="display text-2xl tabular-nums">{level}</span> Elo</span>
+              {t.play.level} <span><span className="display text-2xl tabular-nums">{level}</span> Elo</span>
             </label>
             <input id="elo" type="range" min={400} max={3000} step={10} value={level} onChange={(e) => setElo(Number(e.target.value))}
               className="mt-3 h-6 w-full accent-[hsl(var(--primary))]" />
             <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-              {level > HUMAN_MAX ? 'Au-delà de 2000, c’est Stockfish bridé qui joue : plus fort, mais moins humain. '
-                : elo === null && rival?.known ? 'Le niveau de tes derniers adversaires, ajusté selon tes résultats contre moi.' : ''}
-              {elo !== null && <Button variant="link" className="h-auto p-0" onClick={() => setElo(null)}>Revenir au niveau conseillé</Button>}
+              {level > HUMAN_MAX ? `${t.play.stockfish} `
+                : elo === null && rival?.known ? t.play.levelKnown : ''}
+              {elo !== null && <Button variant="link" className="h-auto p-0" onClick={() => setElo(null)}>{t.play.levelReset}</Button>}
             </p>
           </div>
           <ErrorNote error={error} />
-          <Button size="lg" className="w-full" onClick={start} disabled={busy}>{busy ? 'Installation des pièces…' : 'Commencer'}</Button>
+          <Button size="lg" className="w-full" onClick={start} disabled={busy}>{busy ? t.play.setting : t.play.start}</Button>
         </div>
       </div>
       <div className="hidden lg:block" aria-hidden>
@@ -149,7 +149,7 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
   return (
     <div className="page grid items-start gap-6 lg:grid-cols-[minmax(0,min(38rem,calc(100dvh-9rem)))_1fr] lg:gap-10">
       <div className="space-y-3">
-        <p className="flex items-center gap-2.5 font-semibold"><img src="/chess-knight.svg" alt="" className="h-7 w-7 rounded-lg" />Coach Tactiqle <span className="font-normal text-muted-foreground">{live.elo} Elo{live.elo <= HUMAN_MAX && ` en ${rivals[live.cadence].toLowerCase()}`}</span></p>
+        <p className="flex items-center gap-2.5 font-semibold"><img src="/chess-knight.svg" alt="" className="h-7 w-7 rounded-lg" />Coach Tactiqle <span className="font-normal text-muted-foreground">{live.elo} Elo{live.elo <= HUMAN_MAX && ` ${t.play.inCadence[live.cadence]}`}</span></p>
         <Board fen={board.fen} lastMove={board.uci} orientation={live.user_color} movable={myTurn ? live.user_color : null}
           onMove={onMove} arrows={arrows} highlight={hint?.squares.length === 1 ? hint.squares : []} />
       </div>
@@ -158,8 +158,8 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
           <div key={`${live.moves.length}-${live.pending}-${hint?.level}-${busy && !!optimistic}-${over}`} className="appear">
           {over ? <Result live={live} />
             : live.pending && live.feedback ? <Warning live={live} reveal={reveal} />
-              : live.pending ? <p>Ce coup me semble risqué. Tu le reprends ou tu le maintiens ?</p>
-                : busy && optimistic ? <p className="text-muted-foreground">Je réfléchis…</p>
+              : live.pending ? <p>{t.play.risky}</p>
+                : busy && optimistic ? <p className="text-muted-foreground">{t.play.thinking}</p>
                   : <Advice live={live} hint={hint} showThreat={showThreat} />}
           </div>
         </section>
@@ -167,27 +167,27 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
 
         {over ? (
           <div className="flex flex-wrap gap-2">
-            {live.game_id && <Button asChild><Link to={`/games/${live.game_id}`}>Voir l'analyse</Link></Button>}
-            <Button variant="outline" onClick={onNew}>Nouvelle partie</Button>
+            {live.game_id && <Button asChild><Link to={`/games/${live.game_id}`}>{t.play.seeAnalysis}</Link></Button>}
+            <Button variant="outline" onClick={onNew}>{t.play.newGame}</Button>
           </div>
         ) : live.pending ? (
           <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => act(() => api.liveTakeback(live.id))}><Undo2 className="mr-2 h-4 w-4" aria-hidden />Reprendre mon coup</Button>
-            <Button disabled={busy} variant="outline" onClick={() => act(() => api.liveConfirm(live.id), REPLY_DELAY)}>Jouer quand même</Button>
-            {live.feedback?.reveal && !reveal && <Button variant="ghost" onClick={() => setReveal(true)}><Eye className="mr-2 h-4 w-4" aria-hidden />Explique-moi</Button>}
+            <Button disabled={busy} onClick={() => act(() => api.liveTakeback(live.id))}><Undo2 className="mr-2 h-4 w-4" aria-hidden />{t.play.takeMove}</Button>
+            <Button disabled={busy} variant="outline" onClick={() => act(() => api.liveConfirm(live.id), REPLY_DELAY)}>{t.play.playAnyway}</Button>
+            {live.feedback?.reveal && !reveal && <Button variant="ghost" onClick={() => setReveal(true)}><Eye className="mr-2 h-4 w-4" aria-hidden />{t.play.explain}</Button>}
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
             {live.guided && (
               <>
-                {live.threat && !showThreat && <Button variant="outline" disabled={busy} onClick={() => setShowThreat(true)}><Eye className="mr-2 h-4 w-4" aria-hidden />Que menaces-tu ?</Button>}
-                <Button variant="outline" disabled={busy || hint?.level === 3} onClick={askHint}><Lightbulb className="mr-2 h-4 w-4" aria-hidden />{hint ? 'Un indice de plus' : 'Un indice'}</Button>
-                <Button variant="ghost" disabled={busy || live.moves.length < 2} onClick={() => act(() => api.liveTakeback(live.id))}><Undo2 className="mr-2 h-4 w-4" aria-hidden />Reprendre</Button>
+                {live.threat && !showThreat && <Button variant="outline" disabled={busy} onClick={() => setShowThreat(true)}><Eye className="mr-2 h-4 w-4" aria-hidden />{t.play.threat}</Button>}
+                <Button variant="outline" disabled={busy || hint?.level === 3} onClick={askHint}><Lightbulb className="mr-2 h-4 w-4" aria-hidden />{hint ? t.play.moreHint : t.play.hint}</Button>
+                <Button variant="ghost" disabled={busy || live.moves.length < 2} onClick={() => act(() => api.liveTakeback(live.id))}><Undo2 className="mr-2 h-4 w-4" aria-hidden />{t.play.takeBack}</Button>
               </>
             )}
             {confirmResign
-              ? <Button variant="destructive" disabled={busy} onClick={() => act(() => api.liveResign(live.id))}>Confirmer l'abandon</Button>
-              : <Button variant="ghost" disabled={busy} onClick={() => setConfirmResign(true)}><Flag className="mr-2 h-4 w-4" aria-hidden />Abandonner</Button>}
+              ? <Button variant="destructive" disabled={busy} onClick={() => act(() => api.liveResign(live.id))}>{t.play.confirmResign}</Button>
+              : <Button variant="ghost" disabled={busy} onClick={() => setConfirmResign(true)}><Flag className="mr-2 h-4 w-4" aria-hidden />{t.play.resign}</Button>}
           </div>
         )}
         <Moves sans={live.sans} />
@@ -201,10 +201,10 @@ function Warning({ live, reveal }: { live: Live; reveal: boolean }) {
   return (
     <div className="space-y-2">
       <h2 className="flex items-center gap-2 text-xl">
-        <AlertTriangle className="h-5 w-5 text-warning" aria-hidden /> {f.san}, tu es sûr ?
+        <AlertTriangle className="h-5 w-5 text-warning" aria-hidden /> {t.play.sure(f.san)}
       </h2>
       <p>{f.text}</p>
-      {f.is_focus && <p className="font-medium">C'est exactement ton axe de travail.</p>}
+      {f.is_focus && <p className="font-medium">{t.play.isFocus}</p>}
       {reveal && <p className="border-t pt-2">{f.reveal}</p>}
     </div>
   )
@@ -220,10 +220,10 @@ function Advice({ live, hint, showThreat }: { live: Live; hint: Hint | null; sho
           {f.label === 'inaccuracy' ? <span className="mt-1 block">{f.reveal}</span> : f.text && <span className="mt-1 block">{f.text}</span>}
         </p>
       )}
-      {live.check && <p className="font-medium">Tu es en échec.</p>}
-      {live.threat && <p>{showThreat ? live.threat.text : 'Attention, mon dernier coup prépare quelque chose. Tu vois quoi ?'}</p>}
+      {live.check && <p className="font-medium">{t.play.check}</p>}
+      {live.threat && <p>{showThreat ? live.threat.text : t.play.prepares}</p>}
       {hint && <p className="rounded-xl bg-secondary px-4 py-3">{hint.text}</p>}
-      {!f && !live.threat && !hint && !live.check && <p className="text-muted-foreground">À toi de jouer.</p>}
+      {!f && !live.threat && !hint && !live.check && <p className="text-muted-foreground">{t.play.yourMove}</p>}
     </div>
   )
 }
@@ -232,12 +232,12 @@ function Result({ live }: { live: Live }) {
   const change = (live.rating_after ?? 0) - (live.rating_before ?? 0)
   return (
     <div className="space-y-2">
-      <h2 className="text-3xl">{outcomeText[live.outcome ?? 'draw']} <span className="text-base font-normal text-muted-foreground">({live.reason})</span></h2>
+      <h2 className="text-3xl">{t.outcomes[live.outcome ?? 'draw']} <span className="text-base font-normal text-muted-foreground">({live.reason})</span></h2>
       <p>
-        {change === 0 ? `Le niveau conseillé reste à ${live.rating_after}.` : `Le niveau conseillé passe de ${live.rating_before} à ${live.rating_after}.`}
-        {' '}La prochaine partie en tiendra compte.
+        {change === 0 ? t.play.levelStays(live.rating_after ?? 0) : t.play.levelMoves(live.rating_before ?? 0, live.rating_after ?? 0)}
+        {' '}{t.play.nextGame}
       </p>
-      {live.game_id && <p className="text-muted-foreground">J'analyse la partie : tes erreurs deviendront des puzzles.</p>}
+      {live.game_id && <p className="text-muted-foreground">{t.play.analysing}</p>}
     </div>
   )
 }

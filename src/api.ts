@@ -1,3 +1,5 @@
+import { language, t } from '@/i18n'
+import { account } from '@/lib/account'
 import { answerAll, type EngineAnswer, type EngineRequest, type Priority } from '@/lib/engine'
 
 export type Color = 'white' | 'black'
@@ -13,6 +15,8 @@ export interface Status {
   pending: number; done: number; failed: number
   /** Mois d'historique Chess.com pas encore importés. */
   months_left: number
+  /** Nombre maximum de parties, quand un compte hébergé l'a atteint. */
+  max_games: number | null
 }
 export interface Focus {
   theme: string; name: string; advice: string
@@ -131,19 +135,28 @@ export interface Live {
 export interface Hint { level: number; text: string; squares: string[] }
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
-  const init: RequestInit | undefined =
-    body === undefined ? undefined
-      : body instanceof FormData ? { method: 'POST', body }
-        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  const token = account?.token() ?? null
+  const headers = {
+    'Accept-Language': language,      // le serveur rédige dans la langue de l'interface
+    ...(token && { Authorization: `Bearer ${token}` }),
+  }
+  const init: RequestInit =
+    body === undefined ? { headers }
+      : body instanceof FormData ? { method: 'POST', headers, body }
+        : { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
   let response: Response
   try {
     response = await fetch('/api' + path, init)
   } catch {
-    throw new Error('Le serveur de Tactiqle ne répond pas. Est-il bien lancé ?')
+    throw new Error(account ? t.account.offline : t.errorNotes.serverDown)
+  }
+  if (account && response.status === 401) {      // session finie : retour à la connexion, sur une page neuve
+    account.refused(token)
+    location.reload()
   }
   if (!response.ok) {
     const detail = await response.json().then((d) => d.detail, () => null)
-    throw new Error(typeof detail === 'string' ? detail : 'Le serveur de Tactiqle a rencontré un problème.')
+    throw new Error(typeof detail === 'string' ? detail : t.errorNotes.server)
   }
   return response.json()
 }
@@ -167,6 +180,7 @@ export const api = {
   openings: (color: Color, line: string[], period: Period, cadence: Cadence) =>
     call<OpeningTree>('/openings?' + new URLSearchParams({ color, line: line.join(' '), period, cadence })),
   setProfile: (username: string) => call<{ username: string; added: number; remaining: number }>('/profile', { username }),
+  deleteAccount: (email: string) => call<{ ok: true }>('/account/delete', { email }),
   sync: () => call<{ added: number; remaining: number }>('/sync', {}),
   games: (limit: number, { outcome, todo, q }: GameFilter) =>
     call<GameRow[]>('/games?' + new URLSearchParams({ limit: String(limit), q, todo: String(todo), ...(outcome !== 'all' && { outcome }) })),
