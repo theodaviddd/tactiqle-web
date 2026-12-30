@@ -1,0 +1,26 @@
+# Tactiqle, partie navigateur
+
+Tactiqle est un coach d'échecs : il trouve l'erreur que tu refais, et te la fait retravailler. Ce dépôt contient tout ce qui tourne dans le navigateur. Le serveur (import des parties, comptes, axe de travail) n'en fait pas partie.
+
+Tactiqle n'est pas affilié à Chess.com.
+
+## Construire
+
+Il faut Node 20 ou plus récent.
+
+```
+npm ci
+npm run build
+```
+
+Le résultat est dans `dist/`. `npm run dev` ouvre l'app sur http://localhost:3000 ; elle attend un serveur Tactiqle sur `/api`, dont l'adresse se règle avec `TACTIQLE_API`.
+
+**Un fichier manque ici :** `src/assets/maia3.onnx`, le réseau Maia-3 de [CSSLab](https://github.com/CSSLab/maia3). Sa licence n'est pas encore confirmée, donc il n'est pas redistribué dans ce dépôt. La construction en a besoin.
+
+## Licence
+
+Copyright (C) 2026 Pixle Solutions
+
+Ce programme est un logiciel libre : tu peux le redistribuer et le modifier selon les termes de la licence publique générale GNU, version 3, publiée par la Free Software Foundation. Il est distribué sans aucune garantie. Le texte complet est dans `LICENSE`.
+
+Les licences des briques utilisées sont dans `public/licences.txt`. Le code source de Stockfish.js est sur [github.com/nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js).

@@ -1,0 +1,129 @@
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/figtree';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 191 45% 12%;
+    --card: 186 24% 96%;
+    --card-foreground: 191 45% 12%;
+    --raised: 0 0% 100%;
+    --primary: 190 78% 25%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 187 22% 91%;
+    --secondary-foreground: 191 45% 14%;
+    --muted: 187 22% 91%;
+    --muted-foreground: 192 13% 37%;
+    --accent: 187 22% 91%;
+    --accent-foreground: 191 45% 12%;
+    --good: 154 64% 27%;
+    --destructive: 6 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 27 90% 34%;
+    --border: 188 18% 87%;
+    --input: 190 12% 70%;
+    --ring: 190 78% 30%;
+    --radius: 0.875rem;
+    /* Aplats de couleur : barre latérale et panneau vedette. */
+    --field: #0c3a45;
+    --field-soft: #155160;
+    --field-ink: #ffffff;
+    --field-muted: #b3d0d6;
+    --mandarin: #f79a3e;
+    --mandarin-ink: #2b1703;
+    /* Marques des graphiques. */
+    --series: #00809c;
+    --other: #93a7ac;
+    --win: #00809c;
+    --draw: #a9b8bb;
+    --critical: #cb4b3c;
+    --below: #d9731a;
+    --grid: #dde7e8;
+    --square-light: #e4eef0;
+    --square-dark: #5b96a3;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --background: 192 48% 7%;
+      --foreground: 186 22% 93%;
+      --card: 192 42% 10.5%;
+      --card-foreground: 186 22% 93%;
+      --raised: 192 30% 26%;
+      --primary: 187 52% 55%;
+      --primary-foreground: 192 60% 7%;
+      --secondary: 192 32% 16%;
+      --secondary-foreground: 186 22% 93%;
+      --muted: 192 32% 16%;
+      --muted-foreground: 188 14% 67%;
+      --accent: 192 32% 17%;
+      --accent-foreground: 186 22% 93%;
+      --good: 154 48% 57%;
+      --destructive: 7 76% 68%;
+      --destructive-foreground: 192 60% 7%;
+      --warning: 31 90% 63%;
+      --border: 192 26% 19%;
+      --input: 191 18% 36%;
+      --ring: 187 52% 55%;
+      --field: #0d333d;
+      --field-soft: #17495a;
+      --field-ink: #f2f8f9;
+      --field-muted: #a4c4cb;
+      --series: #1ba3bf;
+      --other: #6f868c;
+      --win: #1ba3bf;
+      --draw: #5d7378;
+      --critical: #dd6455;
+      --below: #cb7a28;
+      --grid: #1d3a42;
+      --square-light: #bfd2d6;
+      --square-dark: #44798a;
+    }
+  }
+
+  * { @apply border-border; }
+  html { scroll-padding-top: 5rem; }
+  body { @apply bg-background text-foreground antialiased; font-family: 'Figtree Variable', system-ui, sans-serif; overflow-x: clip; }
+  h1, h2, h3, .display { font-family: 'Outfit Variable', system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
+  h1 { @apply text-3xl font-semibold leading-tight sm:text-4xl; }
+  h2 { @apply text-xl font-semibold leading-snug; }
+  p { text-wrap: pretty; }
+  button, a, summary, input { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+}
+
+@layer components {
+  .panel { @apply rounded-2xl bg-card text-card-foreground; }
+  .field { background: var(--field); color: var(--field-ink); }
+  .link { @apply text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary; }
+}
+
+/* Mouvement : une seule courbe partout, et rien qui déplace la mise en page. */
+:root { --ease: cubic-bezier(0.22, 0.8, 0.24, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+.page > * { animation: rise 420ms var(--ease) backwards; }
+.page > :nth-child(2) { animation-delay: 50ms; }
+.page > :nth-child(3) { animation-delay: 100ms; }
+.page > :nth-child(n + 4) { animation-delay: 150ms; }
+.rise { animation: rise 320ms var(--ease) backwards; }
+.appear { animation: appear 240ms ease-out backwards; }
+.grow-x { transform-origin: left; animation: grow-x 700ms var(--ease) backwards; }
+.grow-y { transform-origin: bottom; animation: grow-y 700ms var(--ease) backwards; }
+.draw { stroke-dasharray: 1; animation: draw 900ms var(--ease) backwards; }
+.skeleton { @apply rounded-2xl bg-secondary; animation: shimmer 1.4s ease-in-out infinite; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,80 @@
+{
+  "briques": [
+    {
+      "nom": "@fontsource-variable/figtree",
+      "version": "6.0.0",
+      "licence": "OFL-1.1"
+    },
+    {
+      "nom": "@fontsource-variable/outfit",
+      "version": "6.0.0",
+      "licence": "OFL-1.1"
+    },
+    {
+      "nom": "@radix-ui/react-slot",
+      "version": "1.2.3",
+      "licence": "MIT"
+    },
+    {
+      "nom": "@tanstack/react-query",
+      "version": "5.80.7",
+      "licence": "MIT"
+    },
+    {
+      "nom": "chess.js",
+      "version": "1.4.0",
+      "licence": "BSD-2-Clause"
+    },
+    {
+      "nom": "class-variance-authority",
+      "version": "0.7.1",
+      "licence": "Apache-2.0"
+    },
+    {
+      "nom": "clsx",
+      "version": "2.1.1",
+      "licence": "MIT"
+    },
+    {
+      "nom": "lucide-react",
+      "version": "0.294.0",
+      "licence": "ISC"
+    },
+    {
+      "nom": "onnxruntime-web",
+      "version": "1.31.1",
+      "licence": "MIT"
+    },
+    {
+      "nom": "react",
+      "version": "18.3.1",
+      "licence": "MIT"
+    },
+    {
+      "nom": "react-chessboard",
+      "version": "4.7.3",
+      "licence": "MIT"
+    },
+    {
+      "nom": "react-dom",
+      "version": "18.3.1",
+      "licence": "MIT"
+    },
+    {
+      "nom": "react-router-dom",
+      "version": "6.30.1",
+      "licence": "MIT"
+    },
+    {
+      "nom": "stockfish",
+      "version": "19.0.2",
+      "licence": "GPL-3.0"
+    },
+    {
+      "nom": "tailwind-merge",
+      "version": "2.6.0",
+      "licence": "MIT"
+    }
+  ],
+  "autres": 34
+}
