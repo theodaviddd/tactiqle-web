@@ -1,0 +1,4 @@
+/* Seulement l'alphabet latin : c'est tout ce que l'app écrit. */
+@font-face { font-family: 'STIX Two Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url('@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'STIX Two Text'; font-style: italic; font-weight: 400 700; font-display: swap; src: url('@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Reenie Beanie'; font-style: normal; font-weight: 400; font-display: swap; src: url('@fontsource/reenie-beanie/files/reenie-beanie-latin-400-normal.woff2') format('woff2'); }

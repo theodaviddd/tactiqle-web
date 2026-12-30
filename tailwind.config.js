@@ -45,10 +45,10 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
       },
-      fontFamily: { display: ["Instrument Sans Variable", "system-ui", "sans-serif"] },
+      fontFamily: { display: ["STIX Two Text", "Georgia", "serif"] },
       transitionTimingFunction: { smooth: "cubic-bezier(0.22, 0.8, 0.24, 1)" },
       borderRadius: {
-        DEFAULT: "var(--radius)", sm: "2px", md: "var(--radius)", lg: "var(--radius)", xl: "var(--radius)", "2xl": "var(--radius)", "3xl": "var(--radius)",
+        DEFAULT: "var(--radius)", sm: "var(--radius)", md: "var(--radius)", lg: "var(--radius)", xl: "var(--radius)", "2xl": "var(--radius)", "3xl": "var(--radius)",
       },
     },
   },

@@ -1,6 +1,8 @@
 import type { Color, Label, Outcome } from '@/api'
 import { locale, t } from '@/i18n'
 
+export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
 /** L'année n'apparaît que si ce n'est pas celle en cours. */
 export const shortDate = (iso: string) => {
   const date = new Date(iso)
@@ -18,6 +20,9 @@ export const outcomeClass = (o: Outcome) =>
 
 export const opponentOf = (g: { white: string; black: string; user_color: Color | null }) =>
   g.user_color === 'white' ? g.black : g.user_color === 'black' ? g.white : `${g.white} – ${g.black}`
+
+/** « 24… Cc3 » : le numéro du coup, puis le coup, comme dans un livre. */
+export const moveName = (ply: number, san: string) => `${Math.ceil(ply / 2)}${ply % 2 ? '.' : '…'}\u00a0${san}`
 
 export const labels: Record<Label, { text: string; mark: string; className: string }> = {
   book: { text: t.labels.book, mark: '', className: 'text-muted-foreground' },

@@ -6,6 +6,7 @@ import { Columns, Duel, ErrorBoard, Legend, LineChart, OutcomeBar, Rows, WeekGri
 import { ErrorNote } from '@/components/Feedback'
 import { FocusCard } from '@/components/FocusCard'
 import { InsightCard } from '@/components/InsightCard'
+import { Coach, Ring, Title } from '@/components/pencil'
 import { OpeningExplorer } from '@/components/OpeningExplorer'
 import { Collapse, PageSkeleton, Panel, Segmented, Stat, useSlider } from '@/components/ui/kit'
 import { t } from '@/i18n'
@@ -46,8 +47,8 @@ export function InsightsPage() {
     <div>
       <header className="page">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h1>{t.insights.title}</h1>
-          <div className="flex flex-wrap gap-3">
+          <Title>{t.insights.title}</Title>
+          <div className="flex flex-wrap gap-x-8 gap-y-1">
             <Segmented label={t.insights.period} value={period} options={periods} onChange={(v) => set('periode', v, 'recent')} />
             {data.cadences.length > 1 && <Segmented label={t.insights.cadence} value={cadence} options={cadences} onChange={(v) => set('cadence', v, 'all')} />}
           </div>
@@ -56,7 +57,7 @@ export function InsightsPage() {
       </header>
       <div className={cn('transition-opacity duration-200', isPlaceholderData && 'opacity-50')} aria-busy={isPlaceholderData}>
         {games === 0 ? <Nothing filtered={period !== 'recent' || cadence !== 'all'} /> : (
-          <div key={topic.key} className="page mt-7 space-y-5 sm:space-y-6">
+          <div key={topic.key} className="page mt-8 space-y-12">
             {analyzed < games && (topic.key === 'errors' || topic.key === 'time' || topic.key === 'overview') && (
               <p className="text-muted-foreground">{t.insights.partial(analyzed, games)}</p>
             )}
@@ -77,18 +78,18 @@ function TopicTabs({ active, search, notes }: { active: string; search: string; 
   const { box, at } = useSlider(active + notes.length)
   useEffect(() => { box.current?.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [active, box])
   return (
-    <nav aria-label={t.insights.topicsLabel} className="no-scrollbar -mx-4 mt-6 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+    <nav aria-label={t.insights.topicsLabel} className="no-scrollbar -ml-3 -mr-4 mt-5 overflow-x-auto border-y border-foreground/40 pr-4 sm:mx-0 sm:pr-0">
       <div ref={box} className="relative flex w-max gap-1">
         {topics.map(({ key, path }) => {
           const count = key === 'overview' ? notes.length : notes.filter((n) => n.topic === key).length
           return (
             <NavLink key={key} to={{ pathname: `/insights/${path}`, search }} data-active={path === active} aria-current={path === active ? 'page' : undefined}
-              className={cn('flex h-12 items-center gap-2 px-3.5 font-semibold transition-colors duration-200', path === active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
-              {t.insights.topics[key]}{count > 0 && <span className="text-sm tabular-nums text-muted-foreground" aria-label={t.insights.count(count)}>{count}</span>}
+              className={cn('flex h-14 items-center gap-1.5 px-4 text-[1.2rem] transition-colors duration-200', path === active ? 'font-bold text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              {t.insights.topics[key]}{count > 0 && <span className="text-base font-normal tabular-nums text-muted-foreground" aria-label={t.insights.count(count)}>{count}</span>}
             </NavLink>
           )
         })}
-        {at && <span aria-hidden className="absolute bottom-0 h-0.5 bg-mandarin transition-all duration-300 ease-smooth" style={{ left: at.left + 14, width: at.width - 28 }} />}
+        {at && <Ring className="transition-all duration-300 ease-smooth" style={{ left: at.left + 2, top: 8, width: at.width - 4, height: at.height - 16 }} />}
       </div>
     </nav>
   )
@@ -113,17 +114,17 @@ function Notes({ data, topic }: { data: Report; topic: Topic }) {
   const shown = all ? mine : mine.slice(0, SHOWN)
   return (
     <section aria-label={t.insights.notes}>
-      <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-2">
         {shown.map((i, n) => <InsightCard key={i.title} insight={i} className={cn(n >= SHOWN && 'rise', n === shown.length - 1 && n % 2 === 0 && 'md:col-span-2')} />)}
       </div>
       {mine.length > SHOWN && (
-        <button onClick={() => setAll(!all)} className="link mt-4 font-semibold" aria-expanded={all}>{all ? t.insights.less : t.insights.more(mine.length - SHOWN)}</button>
+        <button onClick={() => setAll(!all)} className="link mt-4 min-h-[2.75rem]" aria-expanded={all}>{all ? t.insights.less : t.insights.more(mine.length - SHOWN)}</button>
       )}
     </section>
   )
 }
 
-const pair = 'grid gap-5 sm:gap-6 lg:grid-cols-2'
+const pair = 'grid gap-x-14 gap-y-12 lg:grid-cols-2'
 
 // --- Bilan ---------------------------------------------------------------------
 
@@ -162,7 +163,7 @@ function Overview({ data }: { data: Report }) {
             <ul className="mt-6 space-y-2 border-t pt-4">
               {data.past_focuses.map((f) => (
                 <li key={f.ended_at + f.theme} className="flex flex-wrap justify-between gap-x-3">
-                  <span className="font-medium">{f.name}</span>
+                  <span>{f.name}</span>
                   <span className="text-muted-foreground">{(f.mastered ? t.insights.focusMastered : t.insights.focusAgain)(decimal(f.baseline), decimal(f.final))}</span>
                 </li>
               ))}
@@ -224,24 +225,24 @@ function Errors({ data }: { data: Report }) {
     <>
       <Weaknesses data={data} />
       <div className={pair}>
-        <div className="space-y-5 sm:space-y-6">
+        <div className="space-y-12">
         <Panel title={t.insights.where} note={t.insights.whereNote}>
           <div className="mx-auto max-w-sm"><ErrorBoard squares={e.squares} /></div>
         </Panel>
           {motifs.length > 0 && (
             <Panel title={t.insights.motifs}>
               <table className="w-full text-left">
-                <thead className="text-sm text-muted-foreground"><tr><th className="pb-2 font-medium">{t.insights.motif}</th><th className="pb-2 text-right font-medium">{t.insights.suffered}</th><th className="pb-2 text-right font-medium">{t.insights.missed}</th></tr></thead>
+                <thead className="text-base italic text-muted-foreground"><tr><th className="pb-2 font-normal">{t.insights.motif}</th><th className="pb-2 text-right font-normal">{t.insights.suffered}</th><th className="pb-2 text-right font-normal">{t.insights.missed}</th></tr></thead>
                 <tbody>{motifs.map((m) => (
-                  <tr key={m.key} className="border-t"><td className="py-2.5 font-medium">{m.name}</td><td className="text-right tabular-nums">{m.suffered}</td><td className="text-right tabular-nums">{m.missed}</td></tr>
+                  <tr key={m.key} className="border-t"><td className="py-2.5">{m.name}</td><td className="text-right tabular-nums">{m.suffered}</td><td className="text-right tabular-nums">{m.missed}</td></tr>
                 ))}</tbody>
               </table>
             </Panel>
           )}
         </div>
-        <div className="space-y-5 sm:space-y-6">
+        <div className="space-y-12">
           <Panel title={t.insights.pieces} note={t.insights.piecesNote}>
-            <Rows rows={[...e.pieces].sort((a, b) => b.rate - a.rate).map((p) => ({ key: p.key, name: p.name, note: t.insights.pieceMoves(p.moves), value: p.rate, text: t.percent(decimal(p.rate)) }))} />
+            <Rows rows={[...e.pieces].sort((a, b) => b.rate - a.rate).map((p) => ({ key: p.key, name: p.name, note: t.insights.pieceMoves(p.moves), value: p.rate, text: t.percent(decimal(p.rate)), tone: 'var(--below)' }))} />
           </Panel>
           <Panel title={t.insights.byPhase}>
             <Rows max={100} rows={e.phases.filter((p) => p.accuracy !== null).map((p) => ({
@@ -270,15 +271,15 @@ function Weaknesses({ data }: { data: Report }) {
           <li key={w.theme}>
             <Collapse summary={
               <span className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_3rem]">
-                <span className="font-medium">{w.name}</span>
-                <span className="order-last col-span-2 h-1 bg-secondary sm:order-none sm:col-span-1">
-                  <span className="grow-x block h-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (w.share / max) * 100)}%`, background: 'var(--series)' }} />
+                <span>{w.name}</span>
+                <span className="order-last col-span-2 h-2 border-b border-border sm:order-none sm:col-span-1">
+                  <span className="grow-x block h-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (w.share / max) * 100)}%`, background: 'var(--below)', filter: 'url(#crayon)' }} />
                 </span>
-                <span className="text-right font-semibold tabular-nums">{t.percent(w.share)}</span>
+                <span className="text-right font-bold tabular-nums">{t.percent(w.share)}</span>
               </span>
             }>
               <div className="space-y-2 pb-4 pt-1">
-                <p>{w.advice}</p>
+                <Coach>{w.advice}</Coach>
                 <p className="text-muted-foreground">
                   {t.insights.errorsIn(w.count, w.games)}
                   {w.previous_rate !== null && ` ${t.insights.trend(decimal(w.previous_rate), decimal(w.recent_rate))}`}
@@ -286,7 +287,7 @@ function Weaknesses({ data }: { data: Report }) {
                 <p className="flex flex-wrap gap-2 pt-1">
                   {w.examples.map((e) => (
                     <Link key={`${e.game_id}-${e.ply}`} to={`/games/${e.game_id}?ply=${e.ply}`}
-                      className="link py-1.5 pr-3 text-sm font-semibold">{t.insights.insteadOf(e.san, e.best_san)}</Link>
+                      className="link py-2.5 pr-3">{t.insights.insteadOf(e.san, e.best_san)}</Link>
                   ))}
                 </p>
               </div>
@@ -326,7 +327,7 @@ function Time({ data }: { data: Report }) {
         )}
         {timing.left_when_losing !== null && (
           <Panel title={t.insights.left} note={t.insights.leftNote(timing.left_moves)}>
-            <p className="display text-6xl font-semibold tabular-nums">{t.percent(timing.left_when_losing)}</p>
+            <p className="coach !text-[5.5rem] tabular-nums">{t.percent(timing.left_when_losing)}</p>
           </Panel>
         )}
       </div>
@@ -336,7 +337,7 @@ function Time({ data }: { data: Report }) {
         </Panel>
         <Panel title={t.insights.session} note={t.insights.sessionNote}>
           <Rows max={100} middle={50} rows={session.map((s) => ({ key: s.key, name: s.name, value: s.score, note: t.games(s.games) }))} />
-          <div className="mt-6 border-t pt-5">
+          <div className="mt-6 border-t border-foreground/30 pt-5">
             <Rows max={100} middle={50} rows={timing.after.map((s) => ({ key: s.key, name: s.name, value: s.score, note: t.games(s.games) }))} />
           </div>
         </Panel>
@@ -357,15 +358,15 @@ function Openings({ data, period, cadence }: { data: Report; period: Period; cad
         <Panel title={color === 'white' ? t.insights.whiteOpenings : t.insights.blackOpenings} note={t.insights.openingsNote}>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
-              <thead className="text-sm text-muted-foreground"><tr>
-                <th className="pb-2 font-medium">{t.insights.opening}</th><th className="pb-2 pl-4 text-right font-medium">{t.insights.games}</th><th className="pb-2 pl-4 text-right font-medium">{t.insights.points}</th>
+              <thead className="text-base italic text-muted-foreground"><tr>
+                <th className="pb-2 font-normal">{t.insights.opening}</th><th className="pb-2 pl-4 text-right font-normal">{t.insights.games}</th><th className="pb-2 pl-4 text-right font-normal">{t.insights.points}</th>
                 <th className="hidden pb-2 pl-4 text-right font-medium sm:table-cell">{t.insights.accuracy}</th><th className="hidden pb-2 pl-4 text-right font-medium sm:table-cell">{t.insights.atMoveTen}</th>
               </tr></thead>
               <tbody>{mine.map((o) => (
                 <tr key={o.name} className="border-t tabular-nums">
-                  <td className="py-3 font-medium">{o.name}</td>
+                  <td className="py-3">{o.name}</td>
                   <td className="pl-4 text-right">{o.games}</td>
-                  <td className="pl-4 text-right font-semibold">{o.score === null ? '–' : t.percent(o.score)}</td>
+                  <td className="pl-4 text-right font-bold">{o.score === null ? '–' : t.percent(o.score)}</td>
                   <td className="hidden pl-4 text-right sm:table-cell">{o.accuracy === null ? '–' : t.percent(decimal(o.accuracy))}</td>
                   <td className="hidden pl-4 text-right sm:table-cell">{o.win_after_opening === null ? '–' : t.percent(o.win_after_opening)}</td>
                 </tr>
@@ -401,10 +402,11 @@ function Results({ data }: { data: Report }) {
   const score = (rows: Report['results']['colors']) => rows.filter((x) => x.games > 0).map((x) => ({ key: x.key, name: x.name, value: x.score, note: t.games(x.games) }))
   return (
     <>
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
-        <Panel title={t.insights.howWin}><Rows max={100} rows={list('win')} /></Panel>
-        <Panel title={t.insights.howLose}><Rows max={100} rows={list('loss')} /></Panel>
-        <Panel title={t.insights.howDraw}><Rows max={100} rows={list('draw')} /></Panel>
+      <div className="grid gap-x-10 gap-y-12 empty:hidden lg:grid-cols-3">
+        {([['win', t.insights.howWin], ['loss', t.insights.howLose], ['draw', t.insights.howDraw]] as const).map(([o, title]) => {
+          const rows = list(o)
+          return rows.length > 0 && <Panel key={o} title={title}><Rows max={100} rows={rows} /></Panel>
+        })}
       </div>
       <div className={pair}>
         <Panel title={t.insights.byOpponent} note={t.insights.byOpponentNote}>
@@ -421,9 +423,9 @@ function Results({ data }: { data: Report }) {
           <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {r.records.map((x) => (
               <li key={x.name} className="min-w-0">
-                <p className="text-[0.9375rem] text-muted-foreground">{x.name}</p>
-                <p className="display mt-0.5 truncate text-3xl font-semibold">{x.value}</p>
-                <p className="mt-0.5 break-words text-sm text-muted-foreground">
+                <p className="italic text-muted-foreground">{x.name}</p>
+                <p className="display mt-0.5 truncate text-3xl font-bold">{x.value}</p>
+                <p className="mt-0.5 break-words text-base text-muted-foreground">
                   {x.detail}{x.at && `, ${shortDate(x.at)}`}{x.game_id && <> · <Link className="link" to={`/games/${x.game_id}`}>{t.insights.see}</Link></>}
                 </p>
               </li>

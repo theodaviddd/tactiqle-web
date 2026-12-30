@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-Object.defineProperty(globalThis, 'navigator', { value: { language: 'de-DE' }, configurable: true })
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'de-DE', languages: ['de-DE', 'pt-BR'] }, configurable: true })
 
 const vite = await createServer({ root, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { disabled: true } })
 after(() => vite.close())
-const { texts, pickLanguage, language } = await vite.ssrLoadModule('/src/i18n/index.ts')
+const { texts, pickLanguage, withoutLanguage, language } = await vite.ssrLoadModule('/src/i18n/index.ts')
 
 /** Toutes les feuilles d'un dictionnaire : « play.title » → texte ou fonction. */
 const leaves = (node, at = '') => Object.entries(node).flatMap(([key, value]) =>
@@ -86,6 +86,35 @@ test('la langue vient du choix, puis de l’appareil, puis de l’anglais', () =
   assert.equal(pickLanguage(null, 'de-DE'), 'en')
   assert.equal(pickLanguage(null, ''), 'en')
   assert.equal(language, 'en')
+  // La première langue connue de l'appareil, même si ce n'est pas la première de sa liste.
+  assert.equal(pickLanguage(null, ['de-DE', 'es-ES', 'fr-FR']), 'es')
+  assert.equal(pickLanguage(null, []), 'en')
+})
+
+test('le lien du site donne la langue, sans jamais remplacer un choix', async () => {
+  assert.equal(pickLanguage(null, ['fr-FR'], 'es'), 'es')
+  assert.equal(pickLanguage('fr', ['en-GB'], 'es'), 'fr')
+  assert.equal(pickLanguage(null, ['fr-FR'], 'klingon'), 'fr')
+  assert.equal(withoutLanguage('https://a.test/tactiqle/app/games/12?ply=48&langue=es#haut'), '/tactiqle/app/games/12?ply=48#haut')
+
+  // En vrai, à l'ouverture : la langue est gardée et l'adresse nettoyée. Un choix déjà fait reste.
+  for (const [deja, attendu] of [[null, 'es'], ['fr', 'fr']]) {
+    const memoire = new Map(deja ? [['tactiqle-language', deja]] : [])
+    let adresse = 'https://a.test/tactiqle/app/?langue=es'
+    Object.assign(globalThis, {
+      localStorage: { getItem: (k) => memoire.get(k) ?? null, setItem: (k, v) => memoire.set(k, v) },
+      location: new URL(adresse),
+      history: { state: null, replaceState: (_, __, vers) => { adresse = vers } },
+    })
+    try {
+      vite.moduleGraph.invalidateAll()
+      const neuf = await vite.ssrLoadModule('/src/i18n/index.ts')
+      assert.equal(neuf.language, attendu)
+      assert.equal(memoire.get('tactiqle-language'), attendu)
+      assert.equal(adresse, '/tactiqle/app/')
+    } finally { for (const nom of ['localStorage', 'location', 'history']) delete globalThis[nom] }
+  }
+  vite.moduleGraph.invalidateAll()
 })
 
 test('aucun texte français écrit en dur dans les écrans', () => {

@@ -1,10 +1,11 @@
 import { useDeferredValue, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { RefreshCw, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { api, type GameFilter, type GameRow } from '@/api'
 import { ErrorNote } from '@/components/Feedback'
 import { ChessComForm, PgnForm } from '@/components/ImportForms'
+import { Title } from '@/components/pencil'
 import { Button } from '@/components/ui/button'
 import { Collapse, PageSkeleton, Panel, Segmented } from '@/components/ui/kit'
 import { locale, t } from '@/i18n'
@@ -41,22 +42,21 @@ export function GamesPage() {
   return (
     <div className="page space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1>{t.library.title}</h1>
+        <Title>{t.library.title}</Title>
         {status.username && (
           <Button variant="outline" onClick={() => sync.mutate()} disabled={sync.isPending}>
-            <RefreshCw className={cn('mr-2 h-4 w-4', sync.isPending && 'animate-spin')} aria-hidden />
-            {t.library.sync}
+            {sync.isPending ? t.imports.importing : t.library.sync}
           </Button>
         )}
       </div>
       {!empty && (
-        <div className="flex flex-wrap gap-3">
-          <Segmented label={t.library.filter} className="no-scrollbar max-w-full overflow-x-auto" value={view} onChange={(v) => { setView(v); setLimit(PAGE) }}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <Segmented label={t.library.filter} value={view} onChange={(v) => { setView(v); setLimit(PAGE) }}
             options={[['all', t.library.all], ['win', t.library.won], ['loss', t.library.lost], ['draw', t.library.drawn], ['todo', t.library.todo]]} />
           <label className="relative min-w-[13rem] flex-1 sm:max-w-xs">
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setLimit(PAGE) }} placeholder={t.library.search} aria-label={t.library.searchLabel}
-              className="h-11 w-full rounded border border-input bg-transparent pl-11 pr-4 transition-colors duration-200 placeholder:text-muted-foreground hover:border-foreground/40" />
+              className="h-12 w-full border border-input bg-transparent pl-10 pr-3 text-[1.0625rem] transition-colors duration-200 placeholder:text-muted-foreground hover:border-foreground/40" />
           </label>
         </div>
       )}
@@ -65,7 +65,7 @@ export function GamesPage() {
           <ErrorNote error={sync.error} />
           {sync.data && !sync.data.added && <p role="status" className="rise text-muted-foreground">{t.library.nothingNew}</p>}
           {status.failed > 0 && (
-            <p className="flex flex-wrap items-center gap-3 border-y py-3">
+            <p className="flex flex-wrap items-center gap-3 border-y border-foreground/30 py-3">
               {t.library.failed(status.failed)}
               <Button size="sm" variant="outline" onClick={() => retry.mutate()}>{t.library.retry}</Button>
             </p>
@@ -73,11 +73,11 @@ export function GamesPage() {
         </div>
       )}
 
-      <div className={cn('space-y-6 transition-opacity duration-200', isPlaceholderData && 'opacity-50')}>
+      <div className={cn('space-y-9 transition-opacity duration-200', isPlaceholderData && 'opacity-50')}>
         {days.map(([day, list]) => (
           <section key={day}>
-            <h2 className="mb-2 text-base text-muted-foreground">{dayName(day)}</h2>
-            <ul className="divide-y border-t">{list.map((g) => <Row key={g.id} game={g} />)}</ul>
+            <h2 className="mb-1 !text-xl">{dayName(day)}</h2>
+            <ul className="divide-y divide-foreground/20 border-t border-foreground/80">{list.map((g) => <Row key={g.id} game={g} />)}</ul>
           </section>
         ))}
         {!games.length && !empty && <p className="py-8 text-muted-foreground">{t.library.noMatch}</p>}
@@ -87,8 +87,8 @@ export function GamesPage() {
       </div>
 
       <Panel>
-        <Collapse open={empty} summary={<span className="font-semibold">{t.library.importMore}</span>}>
-          <div className="grid gap-8 px-1 pb-1 pt-6 md:grid-cols-2">
+        <Collapse open={empty} summary={<span className="flex min-h-[2.75rem] items-center text-xl font-bold">{t.library.importMore}</span>}>
+          <div className="grid gap-x-14 gap-y-8 px-1 pb-1 pt-4 md:grid-cols-2">
             <ChessComForm current={status.username} />
             <PgnForm defaultPlayer={status.username} />
           </div>
@@ -112,26 +112,26 @@ function Row({ game: g }: { game: GameRow }) {
   const elo = g.user_color === 'black' ? g.white_elo : g.black_elo
   const body = (
     <>
-      <span className={cn('w-[4.5rem] shrink-0 font-semibold', outcomeClass(g.outcome))}>{g.outcome ? t.outcomes[g.outcome] : g.result}</span>
+      <span className={cn('w-[4.75rem] shrink-0 italic', outcomeClass(g.outcome))}>{g.outcome ? t.outcomes[g.outcome] : g.result}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{opponentOf(g)}{g.user_color && elo && <span className="ml-2 font-normal tabular-nums text-muted-foreground">{elo}</span>}</span>
-        <span className="block truncate text-[0.9375rem] text-muted-foreground">
+        <span className="block truncate text-xl font-bold">{opponentOf(g)}{g.user_color && elo && <span className="ml-2 text-base font-normal tabular-nums text-muted-foreground">{elo}</span>}</span>
+        <span className="line-clamp-2 text-base leading-snug text-muted-foreground">
           {[g.time_class && g.time_class in t.cadences && t.cadences[g.time_class as keyof typeof t.cadences], g.opening].filter(Boolean).join(', ')}
         </span>
       </span>
       <span className="shrink-0 text-right">
         {g.status === 'done' && g.user_color ? (
           <>
-            <span className="block font-semibold tabular-nums">{accuracy === null ? '–' : t.percent(decimal(accuracy))}</span>
-            <span className="block text-[0.9375rem] text-muted-foreground">{t.blunders(g.blunders ?? 0)}</span>
+            <span className="block text-xl tabular-nums">{accuracy === null ? '–' : t.percent(decimal(accuracy))}</span>
+            <span className={cn('block text-base', g.blunders ? 'text-warning' : 'text-muted-foreground')}>{t.blunders(g.blunders ?? 0)}</span>
           </>
         ) : g.status === 'error' ? <span className="text-destructive">{t.library.error}</span>
           : g.status === 'done' ? null
-            : <span className="text-[0.9375rem] text-muted-foreground">{t.library.waiting}</span>}
+            : <span className="italic text-muted-foreground">{t.library.waiting}</span>}
       </span>
     </>
   )
-  const className = 'flex items-center gap-3 px-4 py-3.5 sm:gap-5 sm:px-6'
+  const className = 'flex items-center gap-3 py-3.5 sm:gap-6'
   return (
     <li>{g.status === 'done'
       ? <Link to={`/games/${g.id}`} className={cn(className, 'transition-colors duration-200 hover:bg-secondary')}>{body}</Link>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, type Square } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import type { Color } from '@/api'
+import { arrowPath, at, circlePath } from '@/components/pencil'
 import { t } from '@/i18n'
 
 interface Props {
@@ -12,10 +13,12 @@ interface Props {
   onMove?: (uci: string) => void
   lastMove?: string | null
   arrows?: { from: string; to: string; tone: 'good' | 'bad' }[]
+  /** Cases que le coach entoure. */
   highlight?: string[]
 }
 
-const tones = { good: 'rgb(240,128,28)', bad: 'rgb(203,75,60)' }
+/** Le crayon orange montre quoi jouer, le rouge ce qui menace. */
+const tones = { good: 'var(--pencil)', bad: '#c8281c' }
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function Board({ fen, orientation, movable = null, onMove, lastMove, arrows = [], highlight = [] }: Props) {
@@ -54,49 +57,67 @@ export function Board({ fen, orientation, movable = null, onMove, lastMove, arro
   }
 
   const styles: Record<string, React.CSSProperties> = {}
-  if (lastMove) for (const s of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) styles[s] = { background: 'rgba(247, 154, 62, 0.42)' }
-  for (const s of highlight) styles[s] = { background: 'rgba(247, 154, 62, 0.55)' }
-  if (selected) styles[selected] = { background: 'rgba(247, 154, 62, 0.9)' }
-  for (const m of targets) {
-    styles[m.to] = {
-      ...styles[m.to],
-      backgroundImage: m.captured
-        ? 'radial-gradient(circle, transparent 60%, rgba(20,18,14,0.42) 62%)'
-        : 'radial-gradient(circle, rgba(20,18,14,0.42) 18%, transparent 20%)',
-    }
-  }
+  const tint = (alpha: number) => ({ boxShadow: `inset 0 0 0 99px rgba(255, 122, 47, ${alpha})` })
+  if (lastMove) for (const s of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) styles[s] = tint(0.34)
+  if (selected) styles[selected] = tint(0.62)
+  const u = width / 8
+  const files = orientation === 'white' ? 'abcdefgh' : 'hgfedcba'
 
   return (
-    <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: 1 }}>
-      {width > 0 && (
-        <Chessboard
-          boardWidth={width}
-          position={fen}
-          boardOrientation={orientation}
-          arePiecesDraggable={canMove}
-          isDraggablePiece={({ piece }) => canMove && piece[0] === movable![0]}
-          onPieceDrop={(from, to) => attempt(from as Square, to as Square)}
-          onPromotionCheck={() => false}
-          onSquareClick={(s) => click(s as Square)}
-          customArrows={arrows.map((a) => [a.from as Square, a.to as Square, tones[a.tone]])}
-          customSquareStyles={styles}
-          customLightSquareStyle={{ backgroundColor: 'var(--square-light)' }}
-          customDarkSquareStyle={{ backgroundColor: 'var(--square-dark)' }}
-          animationDuration={still ? 0 : 220}
-        />
-      )}
+    <div className="relative pb-[1.65rem]">
+      <div ref={box} className="board relative w-full" style={{ aspectRatio: 1 }}>
+        {width > 0 && (
+          <>
+            <Chessboard
+              boardWidth={width}
+              position={fen}
+              boardOrientation={orientation}
+              arePiecesDraggable={canMove}
+              isDraggablePiece={({ piece }) => canMove && piece[0] === movable![0]}
+              onPieceDrop={(from, to) => attempt(from as Square, to as Square)}
+              onPromotionCheck={() => false}
+              onSquareClick={(s) => click(s as Square)}
+              customArrowColor="rgb(255,122,47)"
+              showBoardNotation={false}
+              customSquareStyles={styles}
+              customLightSquareStyle={{ backgroundColor: 'var(--paper)' }}
+              customDarkSquareStyle={{ backgroundColor: 'var(--paper)', backgroundImage: 'var(--hatch)' }}
+              customDropSquareStyle={{ boxShadow: 'inset 0 0 0 3px var(--pencil)' }}
+              animationDuration={still ? 0 : 220}
+            />
+            <svg aria-hidden width={width} height={width} className="pointer-events-none absolute inset-0 z-[5] overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {targets.map((m) => {
+                const [x, y] = at(m.to, orientation)
+                return m.captured
+                  ? <path key={m.san} d={circlePath(m.to, orientation, u)} stroke="var(--pencil)" strokeWidth={u * 0.07} />
+                  : <circle key={m.san} cx={(x + 0.5) * u} cy={(y + 0.5) * u} r={u * 0.13} fill="var(--pencil)" stroke="var(--paper)" strokeWidth={1.5} />
+              })}
+              <g style={{ filter: 'url(#crayon)' }}>
+                {highlight.map((s) => <path key={fen + s} className="trace" pathLength={1} d={circlePath(s, orientation, u)} stroke="var(--pencil)" strokeWidth={Math.max(3.5, u * 0.1)} />)}
+                {arrows.map((a) => <path key={fen + a.from + a.to} className="trace" pathLength={1} d={arrowPath(a.from, a.to, orientation, u)} stroke={tones[a.tone]} strokeWidth={Math.max(3.5, u * 0.1)} />)}
+              </g>
+            </svg>
+          </>
+        )}
       {promotion && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 appear" role="dialog" aria-label={t.board.promotion}>
-          <div className="rise flex gap-1 rounded-2xl bg-raised p-2">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 appear" role="dialog" aria-label={t.board.promotion}>
+          <div className="rise flex gap-1 border border-foreground/50 bg-raised p-2">
             {([['q', '♛', t.board.queen], ['r', '♜', t.board.rook], ['b', '♝', t.board.bishop], ['n', '♞', t.board.knight]] as const).map(([p, glyph, name]) => (
               <button
-                key={p} aria-label={name} className="h-14 w-14 rounded-xl text-4xl transition hover:bg-accent active:scale-95"
+                key={p} aria-label={name} className="h-14 w-14 text-4xl transition hover:bg-accent active:scale-95"
                 onClick={() => { onMove?.(promotion.from + promotion.to + p); setPromotion(null) }}
               >{glyph}</button>
             ))}
           </div>
         </div>
       )}
+      </div>
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-[1.15rem] bottom-[1.65rem] grid w-3 text-center text-xs italic text-muted-foreground">
+        {files.split('').map((_, i) => <span key={i} className="self-center">{orientation === 'white' ? 8 - i : i + 1}</span>)}
+      </span>
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-8 text-center text-xs italic leading-4 text-muted-foreground">
+        {files.split('').map((f) => <span key={f}>{f}</span>)}
+      </span>
     </div>
   )
 }

@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Chess } from 'chess.js'
-import { Check, Lightbulb, X } from 'lucide-react'
 import { api, type NextPuzzle } from '@/api'
 import { Board } from '@/components/Board'
 import { ErrorNote } from '@/components/Feedback'
+import { Coach, Title, Underline } from '@/components/pencil'
 import { PageSkeleton } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { locale, t } from '@/i18n'
-import { shortDate } from '@/lib/format'
+import { moveName, shortDate } from '@/lib/format'
 
 const play = (fen: string, uci: string) => {
   const c = new Chess(fen)
@@ -81,54 +81,53 @@ export function PuzzlesPage() {
   const over = state.phase === 'solved' || state.phase === 'failed'
   const failed = state.phase === 'failed' && state.after
   return (
-    <div className="page grid items-start gap-6 lg:grid-cols-[minmax(0,min(38rem,calc(100dvh-6rem)))_1fr] lg:gap-10">
-      <Board
-        fen={failed ? puzzle.fen : state.fen} orientation={color}
-        movable={state.phase === 'playing' ? color : null} onMove={onMove}
-        lastMove={failed ? null : state.lastMove} highlight={state.hint ? [state.hint.square] : []}
-        arrows={failed ? [{ from: state.after!.best.slice(0, 2), to: state.after!.best.slice(2, 4), tone: 'good' }] : []}
-      />
-      <div className="space-y-5">
-        <div>
-          <p className="font-semibold text-warning">
-            {data.due > 50 ? t.puzzle.many : t.puzzle.due(data.due)}{puzzle.is_focus && ` · ${t.puzzle.focus}`}
-          </p>
-          <h1 className="mt-1">{color === 'white' ? t.puzzle.whiteToPlay : t.puzzle.blackToPlay}</h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            {t.puzzle.context(shortDate(puzzle.played_at), puzzle.opponent, puzzle.played_san)} {puzzle.steps > 1 ? t.puzzle.findIn(puzzle.steps) : t.puzzle.find}
-          </p>
-        </div>
-
+    <div className="page grid items-start gap-x-14 gap-y-5 lg:grid-cols-[minmax(0,min(38rem,calc(100dvh-9rem)))_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="lg:col-start-2">
+        <p className="flex justify-between gap-4 text-muted-foreground">
+          <span>{data.due > 50 ? t.puzzle.many : t.puzzle.due(data.due)}{puzzle.is_focus && `, ${t.puzzle.focus}`}</span>
+          <span className="shrink-0">{t.puzzle.diagram(puzzle.id)}</span>
+        </p>
+        <Title className="mt-3">{color === 'white' ? t.puzzle.whiteToPlay : t.puzzle.blackToPlay}</Title>
+        <p className="mt-3 italic text-muted-foreground lg:text-xl">{t.puzzle.context(shortDate(puzzle.played_at), puzzle.opponent, moveName(puzzle.ply, puzzle.played_san))}</p>
+      </div>
+      <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <Board
+          fen={failed ? puzzle.fen : state.fen} orientation={color}
+          movable={state.phase === 'playing' ? color : null} onMove={onMove}
+          lastMove={failed ? null : state.lastMove}
+          highlight={state.hint ? [state.hint.square] : state.phase === 'solved' && state.lastMove ? [state.lastMove.slice(2, 4)] : []}
+          arrows={failed ? [{ from: state.after!.best.slice(0, 2), to: state.after!.best.slice(2, 4), tone: 'good' }] : []}
+        />
+      </div>
+      <div className="space-y-5 lg:col-start-2">
         <div aria-live="polite" className="space-y-4">
-          {!over && state.step > 0 && <p className="rise font-semibold text-good">{t.puzzle.goOn}</p>}
-          {state.hint && <p className="rise border-y py-3">{state.hint.text}</p>}
+          {!over && (state.hint
+            ? <Coach className="rise">{state.hint.text}</Coach>
+            : state.step > 0 ? <Coach className="rise">{t.puzzle.goOn}</Coach>
+              : <Coach>{puzzle.steps > 1 ? t.puzzle.findIn(puzzle.steps) : t.puzzle.find}</Coach>)}
           {over && state.after && (
-            <section className="panel rise space-y-3">
-              <h2 className="flex items-center gap-2 text-2xl">
-                {state.phase === 'solved'
-                  ? <><Check className="h-6 w-6 text-good" aria-hidden /> {t.puzzle.solved}</>
-                  : <><X className="h-6 w-6 text-destructive" aria-hidden /> {t.puzzle.failed}</>}
-              </h2>
-              <p>{t.puzzle.solution} <strong>{state.after.line}</strong></p>
-              {state.after.comment && <p>{state.after.comment}</p>}
-              <p className="text-muted-foreground">{t.pair(puzzle.theme_name, state.after.advice)}</p>
-              <p className="text-sm text-muted-foreground">
+            <section className="rise space-y-3.5">
+              <h2><span className="coach !text-[3rem]"><Underline>{state.phase === 'solved' ? t.puzzle.solved : t.puzzle.failed}</Underline></span></h2>
+              <p className="pt-1 text-xl">{t.puzzle.solution} <strong>{state.after.line}</strong></p>
+              {state.after.comment && <Coach>{state.after.comment}</Coach>}
+              <p>{t.pair(puzzle.theme_name, state.after.advice)}</p>
+              <p className="border-t border-foreground/30 pt-3.5 text-muted-foreground">
                 {state.after.interval === 0 ? t.puzzle.againSoon : t.puzzle.againIn(state.after.interval)}
               </p>
             </section>
           )}
         </div>
         <ErrorNote error={error} />
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-foreground/80 pt-5 lg:border-0 lg:pt-1">
           {over ? (
             <>
-              <Button onClick={() => load(puzzle.id)}>{t.puzzle.next}</Button>
+              <Button size="lg" className="max-sm:w-full" onClick={() => load(puzzle.id)}>{t.puzzle.next}</Button>
               <Button asChild variant="outline"><Link to={`/games/${puzzle.game_id}?ply=${puzzle.ply}`}>{t.puzzle.seeGame}</Link></Button>
             </>
           ) : (
             <>
               <Button variant="outline" onClick={showHint} disabled={state.phase !== 'playing' || !!state.hint}>
-                <Lightbulb className="mr-2 h-4 w-4" aria-hidden /> {t.puzzle.hint}
+                {t.puzzle.hint}
               </Button>
               <Button variant="ghost" onClick={() => finish(false, true).catch(setError)} disabled={state.phase !== 'playing'}>{t.puzzle.seeSolution}</Button>
             </>
@@ -141,14 +140,14 @@ export function PuzzlesPage() {
 
 function Empty({ data }: { data: NextPuzzle }) {
   return (
-    <div className="page max-w-xl space-y-4 py-12">
-      <h1>{data.total ? t.puzzle.upToDate : t.puzzle.none}</h1>
-      <p className="text-lg text-muted-foreground">
+    <div className="page max-w-xl space-y-6 py-6 lg:py-12">
+      <Title twice>{data.total ? t.puzzle.upToDate : t.puzzle.none}</Title>
+      <p className="text-xl">
         {data.total && data.next_due_at
           ? t.puzzle.nextReview(new Date(data.next_due_at).toLocaleString(locale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))
           : t.puzzle.noneNote}
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-3">
         <Button asChild><Link to="/play">{t.puzzle.play}</Link></Button>
         {!data.total && <Button asChild variant="outline"><Link to="/games">{t.puzzle.import}</Link></Button>}
       </div>

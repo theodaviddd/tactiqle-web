@@ -1,4 +1,5 @@
 /** Licences : ce que Tactiqle livre au navigateur, sous quelles conditions, et où trouver le code source. */
+import { Title } from '@/components/pencil'
 import { Panel } from '@/components/ui/kit'
 import { t } from '@/i18n'
 import { SOURCE } from '@/lib/source'
@@ -12,8 +13,8 @@ const Dehors = ({ href, children }: { href: string; children: React.ReactNode })
 export function LicencesPage() {
   const stockfish = version('stockfish')
   return (
-    <div className="page space-y-6">
-      <h1>{t.licences.title}</h1>
+    <div className="page space-y-9">
+      <Title>{t.licences.title}</Title>
       <Panel title="Tactiqle">
         <div className="max-w-prose space-y-3">
           <p>{t.licences.free}</p>

@@ -12,7 +12,9 @@ export const theme = () => current
 
 /** Sans « data-light », la feuille de style est sombre : rien de clair ne s'affiche avant que ceci tourne. */
 export function applyTheme() {
-  document.documentElement.toggleAttribute('data-light', isLight(current, matchMedia('(prefers-color-scheme: light)').matches))
+  const light = isLight(current, matchMedia('(prefers-color-scheme: light)').matches)
+  document.documentElement.toggleAttribute('data-light', light)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f3ecdd' : '#22262b')
 }
 
 export function setTheme(next: Theme) {

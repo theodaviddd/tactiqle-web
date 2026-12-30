@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { AccountPanel } from '@/components/AccountPanel'
+import { Title } from '@/components/pencil'
 import { Panel, Segmented } from '@/components/ui/kit'
 import { language, languages, setLanguage, t } from '@/i18n'
 import { account } from '@/lib/account'
@@ -10,8 +11,8 @@ const themes: [Theme, string][] = [['dark', t.settings.dark], ['light', t.settin
 export function SettingsPage() {
   const [colours, setColours] = useState(theme)
   return (
-    <div className="page max-w-2xl space-y-6">
-      <h1>{t.nav.settings}</h1>
+    <div className="page max-w-2xl space-y-9">
+      <Title>{t.nav.settings}</Title>
       <Panel title={t.settings.language} note={t.settings.languageNote}>
         <Segmented label={t.settings.language} value={language} options={languages} onChange={setLanguage} />
       </Panel>

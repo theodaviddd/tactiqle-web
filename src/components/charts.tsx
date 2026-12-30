@@ -1,5 +1,6 @@
-/** Graphiques : une couleur pour toi, du gris pour les autres, et le détail au survol. */
+/** Graphiques : l'encre ivoire pour toi, du gris pour les autres, le crayon orange pour ce qui te coûte. Le détail au survol. */
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Ring } from '@/components/pencil'
 import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { decimal } from '@/lib/format'
@@ -25,14 +26,14 @@ function niceTicks(min: number, max: number, wanted = 4) {
   return ticks
 }
 
-const tip = 'pointer-events-none z-20 w-max max-w-[15rem] rounded-xl bg-foreground px-3 py-2 text-sm text-background'
+const tip = 'pointer-events-none z-20 w-max max-w-[15rem] bg-foreground px-3 py-2 text-sm text-background'
 
 export function Legend({ items }: { items: { name: string; color: string; line?: boolean }[] }) {
   return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-base text-muted-foreground">
       {items.map((i) => (
         <li key={i.name} className="flex items-center gap-2">
-          <span aria-hidden className={i.line ? 'h-0.5 w-4 rounded' : 'h-2.5 w-2.5 rounded-full'} style={{ background: i.color }} />{i.name}
+          <span aria-hidden className={i.line ? 'h-0.5 w-4' : 'h-3 w-3'} style={{ background: i.color }} />{i.name}
         </li>
       ))}
     </ul>
@@ -78,9 +79,10 @@ export function LineChart({ points, label, height = 230, ends, max }: {
               </g>
             ))}
             {points.map((p, i) => p.dot !== undefined && <circle key={p.key} cx={x(i)} cy={y(p.dot)} r={3} fill="var(--other)" className="appear" />)}
-            <path d={path} pathLength={1} className="draw" fill="none" stroke="var(--series)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+            <path d={path} pathLength={1} className="draw" fill="none" stroke="var(--series)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={height - 10} stroke="hsl(var(--muted-foreground))" strokeDasharray="3 3" />}
-            <circle cx={x(at ?? last)} cy={y(points[at ?? last].y)} r={5} fill="var(--series)" stroke="hsl(var(--card))" strokeWidth={2} />
+            <circle cx={x(at ?? last)} cy={y(points[at ?? last].y)} r={4} fill="var(--series)" />
+            <circle cx={x(at ?? last)} cy={y(points[at ?? last].y)} r={9} fill="none" stroke="var(--pencil)" strokeWidth={3} style={{ filter: 'url(#crayon)' }} />
           </svg>
         )}
         {at !== null && (
@@ -90,7 +92,7 @@ export function LineChart({ points, label, height = 230, ends, max }: {
           }}>{points[at].caption}</div>
         )}
       </div>
-      {ends && <p className="mt-1 flex justify-between pl-10 text-sm text-muted-foreground"><span>{ends[0]}</span><span>{ends[1]}</span></p>}
+      {ends && <p className="mt-1 flex justify-between pl-10 text-base text-muted-foreground"><span>{ends[0]}</span><span>{ends[1]}</span></p>}
     </figure>
   )
 }
@@ -115,12 +117,12 @@ export function Rows({ rows, max, middle }: { rows: Row[]; max?: number; middle?
     <ul className="space-y-3.5">
       {rows.map((r) => (
         <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
-          <span className="min-w-0 font-medium">{r.name}{r.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{r.note}</span>}</span>
-          <span className="font-semibold tabular-nums">{r.text ?? (r.value === null ? '–' : t.percent(r.value))}</span>
-          <span aria-hidden className="relative col-span-2 h-1 bg-secondary">
-            {!!r.value && <span className="grow-x absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (100 * r.value) / top)}%`, background: r.tone ?? 'var(--series)' }} />}
+          <span className="min-w-0">{r.name}{r.note && <span className="ml-2 text-base italic text-muted-foreground">{r.note}</span>}</span>
+          <span className="font-bold tabular-nums">{r.text ?? (r.value === null ? '–' : t.percent(r.value))}</span>
+          <span aria-hidden className="relative col-span-2 h-2 border-b border-border">
+            {!!r.value && <span className="grow-x absolute bottom-0 left-0 h-[7px] transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (100 * r.value) / top)}%`, background: r.tone ?? 'var(--series)', ...((r.tone === 'var(--below)' || r.tone === 'var(--critical)') && { filter: 'url(#crayon)' }) }} />}
             {middle !== undefined && <span className="absolute -inset-y-1 w-px bg-muted-foreground/60" style={{ left: `${(100 * middle) / top}%` }} />}
-            {r.mark != null && <span className="absolute -inset-y-1 w-[3px] -translate-x-1/2 bg-foreground ring-2 ring-card" style={{ left: `${(100 * r.mark) / top}%` }} />}
+            {r.mark != null && <span className="absolute -inset-y-1 w-[3px] -translate-x-1/2 bg-[color:var(--other)] ring-2 ring-card" style={{ left: `${(100 * r.mark) / top}%` }} />}
           </span>
         </li>
       ))}
@@ -135,14 +137,14 @@ export function Columns({ items, height = 170 }: { items: { name: string; value:
   return (
     <ol className="flex gap-1.5 sm:gap-2.5">
       {items.map((i, n) => (
-        <li key={i.name} tabIndex={0} className="group relative min-w-0 flex-1 rounded-lg text-center" aria-label={`${t.pair(i.name, t.percent(decimal(i.value)))}. ${i.detail}`}>
+        <li key={i.name} tabIndex={0} className="group relative min-w-0 flex-1 text-center" aria-label={`${t.pair(i.name, t.percent(decimal(i.value)))}. ${i.detail}`}>
           <span className="relative block border-b border-input" style={{ height }}>
-            <span className="grow-y absolute inset-x-[12%] bottom-0 rounded-t-md transition-[height,filter] duration-500 ease-smooth group-hover:brightness-110"
-              style={{ height: `${(100 * i.value) / top}%`, background: 'var(--series)', opacity: i.value === worst ? 1 : 0.62, animationDelay: `${n * 35}ms` }} />
-            <span className="absolute inset-x-0 text-sm font-semibold tabular-nums" style={{ bottom: `calc(${(100 * Math.max(i.value, i.mark ?? 0)) / top}% + 5px)` }}>{decimal(i.value, i.value < 10 ? 1 : 0)}</span>
-            {i.mark !== undefined && <span className="absolute inset-x-[4%] h-[3px] rounded-full bg-foreground ring-2 ring-card" style={{ bottom: `${(100 * i.mark) / top}%` }} />}
+            <span className="grow-y absolute inset-x-[12%] bottom-0 border-2 border-b-0 transition-[height] duration-500 ease-smooth"
+              style={{ height: `${(100 * i.value) / top}%`, borderColor: 'var(--pencil)', background: i.value === worst ? 'var(--pencil)' : 'var(--hatch-pencil)', filter: 'url(#crayon)', animationDelay: `${n * 35}ms` }} />
+            <span className="absolute inset-x-0 text-base font-bold tabular-nums" style={{ bottom: `calc(${(100 * Math.max(i.value, i.mark ?? 0)) / top}% + 5px)` }}>{decimal(i.value, i.value < 10 ? 1 : 0)}</span>
+            {i.mark !== undefined && <span className="absolute inset-x-[4%] h-[3px] bg-foreground ring-2 ring-card" style={{ bottom: `${(100 * i.mark) / top}%` }} />}
           </span>
-          <span className="mt-1.5 block text-xs text-muted-foreground sm:text-sm">{i.name}</span>
+          <span className="mt-1.5 block text-sm text-muted-foreground sm:text-base">{i.name}</span>
           <span className={cn(tip, 'absolute bottom-full mb-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100',
             n < items.length / 3 ? 'left-0' : n >= (2 * items.length) / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2')} aria-hidden>{i.detail}</span>
         </li>
@@ -161,14 +163,14 @@ export function Duel({ rows }: { rows: { key: string; name: string; hint: string
         const gap = r.mine - r.theirs
         return (
           <li key={r.key} className="grid gap-x-6 gap-y-2 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,15rem)_1fr_4.5rem] sm:items-center">
-            <span className="min-w-0"><span className="block font-semibold">{r.name}</span><span className="block text-sm text-muted-foreground">{r.hint}</span></span>
+            <span className="min-w-0"><span className="block font-bold">{r.name}</span><span className="block text-base italic text-muted-foreground">{r.hint}</span></span>
             <span className="relative mx-2 block h-8" role="img" aria-label={t.charts.duel(t.percent(r.mine), t.percent(r.theirs))}>
               <span className="absolute inset-x-0 top-1/2 h-px bg-input" />
-              <span className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full transition-all duration-500 ease-smooth" style={{ left: at(Math.min(r.mine, r.theirs)), width: `calc(${at(Math.max(r.mine, r.theirs))} - ${at(Math.min(r.mine, r.theirs))})`, background: gap >= 0 ? 'var(--series)' : 'var(--other)' }} />
+              <span className="absolute top-1/2 h-[3px] -translate-y-1/2 transition-all duration-500 ease-smooth" style={{ left: at(Math.min(r.mine, r.theirs)), width: `calc(${at(Math.max(r.mine, r.theirs))} - ${at(Math.min(r.mine, r.theirs))})`, background: gap >= 0 ? 'var(--series)' : 'var(--other)' }} />
               <span className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card transition-all duration-500 ease-smooth" style={{ left: at(r.theirs), background: 'var(--other)' }} />
               <span className="absolute top-1/2 h-[1.125rem] w-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card transition-all duration-500 ease-smooth" style={{ left: at(r.mine), background: 'var(--series)' }} />
             </span>
-            <span className="text-sm sm:text-right"><span className="font-semibold tabular-nums">{t.percent(r.mine)}</span>
+            <span className="text-base sm:text-right"><span className="font-bold tabular-nums">{t.percent(r.mine)}</span>
               <span className={cn('ml-2 sm:ml-0 sm:block', !r.clear || !gap ? 'text-muted-foreground' : gap > 0 ? 'text-good' : 'text-destructive')}>{!r.clear || !gap ? t.them(t.percent(r.theirs)) : `${gap > 0 ? '+' : '−'}${Math.abs(gap)} ${t.charts.points}`}</span>
             </span>
           </li>
@@ -187,43 +189,43 @@ export function ErrorBoard({ squares }: { squares: number[] }) {
   const shown = hover ?? worst
   return (
     <div>
-      <div className="grid grid-cols-8" role="img" aria-label={t.charts.errorBoard(name(worst), most)} onPointerLeave={() => setHover(null)}>
+      <div className="board grid grid-cols-8" role="img" aria-label={t.charts.errorBoard(name(worst), most)} onPointerLeave={() => setHover(null)}>
         {Array.from({ length: 64 }, (_, n) => {
           const i = (7 - Math.floor(n / 8)) * 8 + (n % 8)
           return (
-            <span key={i} onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} className={cn('relative aspect-square', (Math.floor(n / 8) + n) % 2 ? 'bg-secondary' : 'bg-background')}>
-              <span className="absolute inset-0 transition-opacity duration-500" style={{ background: 'var(--below)', opacity: 0.95 * (squares[i] / most) ** 1.3 }} />
-              {i === shown && <span className="absolute inset-0 ring-2 ring-inset ring-foreground" />}
-              {n % 8 === 0 && <span className="absolute left-1 top-0.5 text-[0.6875rem] text-foreground/70">{8 - n / 8}</span>}
-              {n >= 56 && <span className="absolute bottom-0 right-1 text-[0.6875rem] text-foreground/70">{'abcdefgh'[n - 56]}</span>}
+            <span key={i} onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} className={cn('relative aspect-square', (Math.floor(n / 8) + n) % 2 && 'hatched')}>
+              <span className="absolute inset-0 transition-opacity duration-500" style={{ background: 'var(--below)', opacity: 0.8 * (squares[i] / most) ** 1.2 }} />
+              {i === shown && <Ring className="-inset-[6%] z-10 h-[112%] w-[112%] [&>path]:stroke-[color:var(--ink)]" />}
+              {n % 8 === 0 && <span className="absolute left-0.5 top-0 bg-[color:var(--paper)] px-0.5 text-xs italic leading-[1.1] text-[color:var(--ink)]">{8 - n / 8}</span>}
+              {n >= 56 && <span className="absolute bottom-0 right-0.5 bg-[color:var(--paper)] px-0.5 text-xs italic leading-[1.1] text-[color:var(--ink)]">{'abcdefgh'[n - 56]}</span>}
             </span>
           )
         })}
       </div>
-      <p className="mt-3 text-[0.9375rem]"><strong>{name(shown)}</strong>{t.pair('', t.charts.errorsOf(squares[shown], total))}</p>
+      <p className="mt-5"><strong>{name(shown)}</strong>{t.pair('', t.charts.errorsOf(squares[shown], total))}</p>
     </div>
   )
 }
 
-/** Points marqués selon le jour et le moment. Au-dessus de 50 % : bleu. En dessous : orange. */
+/** Points marqués selon le jour et le moment. Au-dessus de 50 % : l'encre. En dessous : le crayon. */
 export function WeekGrid({ slots }: { slots: { day: string; part: string; games: number; score: number | null }[] }) {
   const parts = [...new Set(slots.map((s) => s.part))]
   const days = [...new Set(slots.map((s) => s.day))]
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[20rem] table-fixed border-separate border-spacing-1 text-center text-sm">
-        <thead><tr><td className="w-12" />{parts.map((p) => <th key={p} className="pb-1 text-xs font-medium sm:text-sm text-muted-foreground">{p}</th>)}</tr></thead>
+      <table className="w-full min-w-[20rem] table-fixed border-separate border-spacing-1 text-center text-base">
+        <thead><tr><td className="w-12" />{parts.map((p) => <th key={p} className="pb-1 text-sm font-normal italic sm:text-base text-muted-foreground">{p}</th>)}</tr></thead>
         <tbody>{days.map((day) => (
           <tr key={day}>
-            <th className="pr-2 text-left font-medium text-muted-foreground">{day.slice(0, 3)}.</th>
+            <th className="pr-2 text-left font-normal text-muted-foreground">{day.slice(0, 3)}.</th>
             {parts.map((part) => {
               const s = slots.find((x) => x.day === day && x.part === part)!
               const enough = s.games >= 5 && s.score !== null
               const far = enough ? Math.min(1, Math.abs(s.score! - 50) / 25) : 0
               return (
-                <td key={part} title={t.pair(t.charts.slot(day, part.toLowerCase()), t.games(s.games))} className="rounded-lg bg-secondary p-0">
-                  <span className="block rounded-lg py-2.5 tabular-nums" style={{ background: `color-mix(in oklab, ${enough && s.score! >= 50 ? 'var(--series)' : 'var(--below)'} ${Math.round(far * 55)}%, transparent)` }}>
-                    {enough ? <span className="font-semibold">{s.score}</span> : <span className="text-muted-foreground" aria-label={t.charts.tooFew}>·</span>}
+                <td key={part} title={t.pair(t.charts.slot(day, part.toLowerCase()), t.games(s.games))} className="bg-secondary p-0">
+                  <span className="block py-2.5 tabular-nums" style={{ background: `color-mix(in oklab, ${enough && s.score! >= 50 ? 'var(--series)' : 'var(--below)'} ${Math.round(far * 45)}%, transparent)` }}>
+                    {enough ? <span className="font-bold">{s.score}</span> : <span className="text-muted-foreground" aria-label={t.charts.tooFew}>·</span>}
                   </span>
                 </td>
               )
@@ -239,7 +241,7 @@ export function WeekGrid({ slots }: { slots: { day: string; part: string; games:
 export function OutcomeBar({ wins, draws, losses, className }: { wins: number; draws: number; losses: number; className?: string }) {
   const total = wins + draws + losses || 1
   return (
-    <span className={cn('flex h-1.5 gap-0.5', className)} role="img" aria-label={t.outcomeBar(wins, draws, losses)}>
+    <span className={cn('flex h-2 gap-[3px]', className)} role="img" aria-label={t.outcomeBar(wins, draws, losses)}>
       {([[wins, 'var(--win)'], [draws, 'var(--draw)'], [losses, 'var(--critical)']] as const).map(([n, color], i) => n > 0 && (
         <span key={i} className="transition-[flex-grow] duration-500 ease-smooth" style={{ flexGrow: n / total, background: color }} />
       ))}

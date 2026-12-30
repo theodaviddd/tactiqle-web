@@ -1,5 +1,5 @@
-/* Tactiqle : une feuille de partie. Noir, ivoire, coins nets, titres étroits. L'orange du cavalier montre le coup à jouer. */
-@import '@fontsource-variable/instrument-sans/wdth.css';
+/* Tactiqle : un livre d'échecs annoté. L'encre ivoire est imprimée, le crayon orange est celui du coach. */
+@import './fonts.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,94 +7,134 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --background: 40 6% 6%;
-    --foreground: 40 18% 92%;
-    --card: 40 6% 6%;
-    --card-foreground: 40 18% 92%;
-    --raised: 40 5% 20%;
-    --primary: 40 18% 92%;
-    --primary-foreground: 40 8% 7%;
-    --secondary: 40 5% 13%;
-    --secondary-foreground: 40 18% 92%;
-    --muted: 40 5% 13%;
-    --muted-foreground: 40 5% 61%;
-    --accent: 40 5% 14%;
-    --accent-foreground: 40 18% 92%;
-    --good: 140 32% 60%;
-    --destructive: 7 76% 68%;
-    --destructive-foreground: 40 8% 7%;
-    --warning: 31 90% 63%;
-    --border: 40 5% 17%;
-    --input: 40 5% 30%;
-    --ring: 40 18% 92%;
-    --field: hsl(var(--background));
+    --background: 213 12% 15%;
+    --foreground: 42 41% 87%;
+    --card: 213 12% 15%;
+    --card-foreground: 42 41% 87%;
+    --raised: 213 11% 23%;
+    --primary: 42 41% 87%;
+    --primary-foreground: 213 12% 13%;
+    --secondary: 213 10% 21%;
+    --secondary-foreground: 42 41% 87%;
+    --muted: 213 10% 21%;
+    --muted-foreground: 48 9% 65%;
+    --accent: 213 10% 21%;
+    --accent-foreground: 42 41% 87%;
+    --good: 96 30% 68%;
+    --destructive: 6 82% 72%;
+    --destructive-foreground: 213 12% 10%;
+    --warning: 22 100% 64%;
+    --border: 60 3% 30%;
+    --input: 48 6% 48%;
+    --ring: 42 41% 87%;
+    --spine: #171a1e;
+    --fold: #0e1013;
+    --field: #1c2024;
     --field-soft: hsl(var(--secondary));
     --field-ink: hsl(var(--foreground));
     --field-muted: hsl(var(--muted-foreground));
-    /* Marques des graphiques. */
-    --series: #e9e5dc;
-    --other: #77736b;
-    --win: #e9e5dc;
-    --draw: #77736b;
-    --critical: #dd6455;
-    --below: #f79a3e;
-    --grid: #2b2926;
-    --square-light: #e6dfd1;
-    --square-dark: #8b8478;
-    --radius: 0.25rem;
-    --mandarin: #f79a3e;
-    --mandarin-ink: #1c1206;
+    /* Marques des graphiques : ivoire pour toi, gris pour les autres, crayon pour ce qui te coûte. */
+    --series: #ece4d2;
+    --other: #7f7e78;
+    --win: #ece4d2;
+    --draw: #7f7e78;
+    --critical: #ff7a2f;
+    --below: #ff7a2f;
+    --grid: #383b3f;
+    --radius: 0px;
+    --pencil: #ff7a2f;
+    --pencil-line: #d95a14;
+    --mandarin: #ff7a2f;
+    --mandarin-ink: #22120a;
   }
 
-  /* Seulement si la personne choisit le clair (lib/theme.ts). */
+  /* Seulement si la personne choisit le clair (lib/theme.ts) : le même livre, sur son papier. */
   :root[data-light] {
     color-scheme: light;
-    --background: 0 0% 100%;
-    --foreground: 40 10% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 40 10% 10%;
-    --raised: 0 0% 100%;
-    --primary: 40 10% 10%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 40 10% 94%;
-    --secondary-foreground: 40 10% 10%;
-    --muted: 40 10% 94%;
-    --muted-foreground: 40 5% 39%;
-    --accent: 40 10% 94%;
-    --accent-foreground: 40 10% 10%;
-    --good: 145 55% 28%;
-    --destructive: 6 62% 45%;
-    --destructive-foreground: 0 0% 100%;
-    --warning: 27 90% 34%;
-    --border: 40 8% 88%;
-    --input: 40 5% 66%;
-    --ring: 40 10% 10%;
-    --series: #2b2823;
-    --other: #a39d92;
-    --win: #2b2823;
-    --draw: #b3ada2;
-    --critical: #cb4b3c;
-    --below: #d9731a;
-    --grid: #e6e2da;
-    --square-light: #efe9dd;
-    --square-dark: #a49c8e;
+    --background: 43 46% 91%;
+    --foreground: 210 14% 14%;
+    --card: 43 46% 91%;
+    --card-foreground: 210 14% 14%;
+    --raised: 44 60% 96%;
+    --primary: 210 14% 14%;
+    --primary-foreground: 43 46% 93%;
+    --secondary: 42 32% 84%;
+    --secondary-foreground: 210 14% 14%;
+    --muted: 42 32% 84%;
+    --muted-foreground: 44 9% 33%;
+    --accent: 42 32% 84%;
+    --accent-foreground: 210 14% 14%;
+    --good: 110 38% 25%;
+    --destructive: 6 68% 38%;
+    --destructive-foreground: 43 46% 95%;
+    --warning: 20 88% 34%;
+    --border: 42 18% 74%;
+    --input: 42 9% 48%;
+    --ring: 210 14% 14%;
+    --spine: #d6cbb2;
+    --fold: #b9ad92;
+    --field: #ebe2cd;
+    --series: #2a2e33;
+    --other: #9a9382;
+    --win: #2a2e33;
+    --draw: #a9a18e;
+    --grid: #d9cfb9;
+    --pencil: #f0691c;
+    --critical: #f0691c;
+    --below: #f0691c;
+  }
+
+  :root {
+    /* Papier et encre d'un diagramme : les mêmes dans les deux thèmes. */
+    --paper: #e9dfc8;
+    --ink: #1b1b19;
+    --hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1-1M0 6L6 0M5 7L7 5' stroke='%233a3a36' stroke-width='2'/%3E%3C/svg%3E");
+    --hatch-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M-1 1L1-1M0 6L6 0M5 7L7 5' stroke='%23ff7a2f' stroke-width='2.4'/%3E%3C/svg%3E");
+    --tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 54' preserveAspectRatio='none'%3E%3Cpath d='M0 0H10L36 27 10 54H0z' fill='%23ff7a2f'/%3E%3Cpath d='M10 0L36 27 10 54 0 40 8 27 0 13z' fill='%23edc99a'/%3E%3Cpath d='M27 18L36 27 27 36z' fill='%2314171a'/%3E%3C/svg%3E");
   }
 
   * { @apply border-border; }
   html { scroll-padding-top: 5rem; }
-  body { @apply bg-background text-foreground antialiased; font-family: 'Instrument Sans Variable', system-ui, sans-serif; overflow-x: clip; }
-  h1, h2, h3, .display { font-stretch: 78%; letter-spacing: -0.015em; text-wrap: balance; }
-  h1 { @apply text-3xl font-semibold leading-tight sm:text-4xl; }
-  h2 { @apply text-xl font-semibold leading-snug; }
+  body { @apply bg-background text-foreground antialiased; font-family: 'STIX Two Text', Georgia, 'Times New Roman', serif; font-size: 1.0625rem; line-height: 1.5; overflow-x: clip; }
+  h1, h2, h3, .display { text-wrap: balance; }
+  h1 { @apply text-[2.125rem] font-bold leading-[1.1] sm:text-5xl; }
+  h2 { @apply text-[1.4rem] font-bold leading-snug; }
   p { text-wrap: pretty; }
   button, a, summary, input { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+  ::selection { background: var(--pencil); color: var(--mandarin-ink); }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
 }
 
 @layer components {
-  .panel { @apply border-t pt-5; }
+  .panel { @apply border-t pt-5; border-color: hsl(var(--foreground) / 0.38); }
   .field { background: var(--field); color: var(--field-ink); }
   .link { @apply text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary; }
+  .coach { font-family: 'Reenie Beanie', 'STIX Two Text', cursive; color: hsl(var(--warning)); -webkit-text-stroke: 0.02em currentColor; font-size: 2.05rem; line-height: 1.04; font-weight: 400; font-style: normal; rotate: -1.2deg; transform-origin: left; letter-spacing: 0.005em; }
+  .coach-small { font-size: 1.72rem; rotate: -0.6deg; }
+
+  /* La reliure, à gauche de la page du téléphone. */
+  .spine::before { content: ''; position: fixed; inset: 0 auto 0 0; width: 12px; background: var(--spine); border-right: 2px solid var(--fold); z-index: 20; }
+  @media (min-width: 1024px) { .spine::before { display: none; } }
+  .fold::after { content: ''; position: absolute; inset: 0 -2.5rem 0 auto; width: 5rem; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.34) 48%, rgb(0 0 0 / 0.42) 50%, rgb(0 0 0 / 0.26) 54%, transparent); }
+  [data-light] .fold::after { background: linear-gradient(90deg, transparent, rgb(90 70 30 / 0.2) 48%, rgb(90 70 30 / 0.3) 50%, rgb(90 70 30 / 0.14) 54%, transparent); }
+
+  /* Le bouton principal est un crayon : deux arêtes peintes, le bois, la mine. */
+  .crayon { padding-right: 3.4rem; color: var(--mandarin-ink); background:
+      var(--tip) right / 36px 100% no-repeat,
+      linear-gradient(90deg, transparent 9%, #ff7a2f 9% 91%, transparent 91%) left / calc(100% - 35px) 100% no-repeat,
+      linear-gradient(#ff7a2f 32%, #d95a14 32% 35%, #ff7a2f 35% 65%, #d95a14 65% 68%, #ff7a2f 68%) left / calc(100% - 35px) 100% no-repeat; }
+  @media (hover: hover) { .crayon:hover { translate: 4px 0; } }
+  .crayon:active { translate: 7px 0; }
+
+  /* Le niveau se règle en glissant un bout de crayon sur un trait. */
+  .elo { appearance: none; background: linear-gradient(hsl(var(--foreground) / 0.6) 0 0) center / 100% 2px no-repeat; cursor: pointer; }
+  .elo::-webkit-slider-thumb { appearance: none; width: 22px; height: 34px; background: var(--pencil); border: 3px solid hsl(var(--background)); border-radius: 0 0 11px 11px; }
+  .elo::-moz-range-thumb { width: 16px; height: 28px; background: var(--pencil); border: 3px solid hsl(var(--background)); border-radius: 0 0 11px 11px; }
+
+  .hatched { background: var(--hatch) var(--paper); }
+  .board { box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--paper); background: var(--paper); }
+  /* Un liseré de papier détache les pièces des hachures. */
+  .board [data-piece] svg { filter: drop-shadow(0 0 0.8px var(--paper)) drop-shadow(0 0 0.8px var(--paper)); }
 }
 
 /* Mouvement : une seule courbe partout, et rien qui déplace la mise en page. */
@@ -110,7 +150,8 @@
 .grow-x { transform-origin: left; animation: grow-x 700ms var(--ease) backwards; }
 .grow-y { transform-origin: bottom; animation: grow-y 700ms var(--ease) backwards; }
 .draw { stroke-dasharray: 1; animation: draw 900ms var(--ease) backwards; }
-.skeleton { @apply rounded bg-secondary; animation: shimmer 1.4s ease-in-out infinite; }
+.trace { stroke-dasharray: 1; animation: draw 420ms ease-out backwards; }
+.skeleton { @apply bg-secondary; animation: shimmer 1.4s ease-in-out infinite; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
