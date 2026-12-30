@@ -15,12 +15,12 @@ npm run build
 
 Le résultat est dans `dist/`. `npm run dev` ouvre l'app sur http://localhost:3000 ; elle attend un serveur Tactiqle sur `/api`, dont l'adresse se règle avec `TACTIQLE_API`.
 
-**Un fichier manque ici :** `src/assets/maia3.onnx`, le réseau Maia-3 de [CSSLab](https://github.com/CSSLab/maia3). Sa licence n'est pas encore confirmée, donc il n'est pas redistribué dans ce dépôt. La construction en a besoin.
-
 ## Licence
 
 Copyright (C) 2026 Pixle Solutions
 
 Ce programme est un logiciel libre : tu peux le redistribuer et le modifier selon les termes de la licence publique générale GNU, version 3, publiée par la Free Software Foundation. Il est distribué sans aucune garantie. Le texte complet est dans `LICENSE`.
+
+`src/assets/maia3.onnx` est le réseau Maia-3 de [CSSLab](https://github.com/CSSLab/maia3), université de Toronto. Il est sous AGPL-3.0, poids compris, et repris sans changement de [maia-platform-frontend](https://github.com/CSSLab/maia-platform-frontend). La GPL-3.0 et l'AGPL-3.0 permettent de les réunir (article 13 de chacune).
 
 Les licences des briques utilisées sont dans `public/licences.txt`. Le code source de Stockfish.js est sur [github.com/nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js).

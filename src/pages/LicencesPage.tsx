@@ -37,6 +37,7 @@ export function LicencesPage() {
               <span className="text-muted-foreground">{b.licence}</span>
             </li>
           ))}
+          <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"><span>{t.licences.pieces} <Dehors href="https://commons.wikimedia.org/wiki/File:Chess_plt45.svg">Colin M.L. Burnett</Dehors></span><span className="text-muted-foreground">GPL-2.0-or-later</span></li>
           <li className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"><span>{t.licences.openings} <Dehors href="https://github.com/lichess-org/chess-openings">lichess-org/chess-openings</Dehors></span><span className="text-muted-foreground">CC0</span></li>
         </ul>
       </Panel>

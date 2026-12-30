@@ -355,11 +355,11 @@ export const fr = {
     noSource: 'Version de développement : le lien vers le code source apparaît dans la version publiée.',
     engines: 'Les moteurs d’échecs',
     stockfish: 'analyse tes parties. Licence GPL-3.0.', stockfishSource: 'Code source de Stockfish.js',
-    maia: 'joue comme un humain de ton niveau. Il vient de CSSLab, à l’université de Toronto. Son code est publié sous AGPL-3.0.', maiaSource: 'Code source de Maia-3',
+    maia: 'joue comme un humain de ton niveau. Il vient de CSSLab, à l’université de Toronto. Le code et le réseau sont sous licence AGPL-3.0. Tactiqle livre le fichier de CSSLab sans le modifier.', maiaSource: 'Code source de Maia-3',
     others: 'Les autres briques',
     othersNote: (n: number) => `Avec ${n} autres petites briques.`,
     all: 'Lire tous les textes de licence',
-    openings: 'Noms d’ouvertures,',
+    openings: 'Noms d’ouvertures,', pieces: 'Dessin des pièces,',
   },
 }
 

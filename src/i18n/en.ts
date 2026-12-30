@@ -355,10 +355,10 @@ export const en: Texts = {
     noSource: 'Development version: the link to the source code appears in the published version.',
     engines: 'The chess engines',
     stockfish: 'analyses your games. GPL-3.0 licence.', stockfishSource: 'Stockfish.js source code',
-    maia: 'plays like a human of your level. It comes from CSSLab, at the University of Toronto. Its code is published under AGPL-3.0.', maiaSource: 'Maia-3 source code',
+    maia: 'plays like a human of your level. It comes from CSSLab, at the University of Toronto. The code and the network are under the AGPL-3.0 licence. Tactiqle ships the CSSLab file unmodified.', maiaSource: 'Maia-3 source code',
     others: 'Other components',
     othersNote: (n) => `With ${n} other small components.`,
     all: 'Read all the licence texts',
-    openings: 'Opening names,',
+    openings: 'Opening names,', pieces: 'Piece design,',
   },
 }

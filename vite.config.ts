@@ -2,6 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+// La GPL et l'AGPL demandent le code source à côté de l'app : pas de version hébergée sans son adresse.
+if (process.env.VITE_COMPTES && !process.env.VITE_CODE_SOURCE) throw new Error('VITE_CODE_SOURCE manque : publie le code de cette version, puis donne son adresse')
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],

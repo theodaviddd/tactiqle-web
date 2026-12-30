@@ -35,6 +35,9 @@ writeFileSync(path.join(racine, 'src', 'licences.json'), `${JSON.stringify({ bri
 const trait = '='.repeat(72)
 writeFileSync(path.join(racine, 'public', 'licences.txt'), `${[
   `Licences des logiciels livrés avec Tactiqle\n\nLa partie de Tactiqle qui tourne dans le navigateur est sous GPL-3.0. Le texte\ncomplet de cette licence se trouve plus bas, avec Stockfish.js.`,
+  // Pas un paquet npm : le réseau est rangé dans src/assets.
+  `${trait}\nMaia-3 (AGPL-3.0)\n${trait}\n\n${lire('scripts', 'licences', 'maia3.txt')}`,
+  `${trait}\nDessin des pièces (GPL-2.0 ou suivante)\n${trait}\n\nPar Colin M.L. Burnett, livré avec react-chessboard.\nhttps://commons.wikimedia.org/wiki/File:Chess_plt45.svg\nTactiqle les reprend sous GPL-3.0, dont le texte se trouve avec Stockfish.js.`,
   ...paquets.map((p) => `${trait}\n${p.nom} ${p.version} (${p.licence})\n${trait}\n\n${texteDe(p.nom)}`),
 ].join('\n\n\n')}\n`)
-console.log(`✓ ${paquets.length} licences rassemblées`)
+console.log(`✓ ${paquets.length + 1} licences rassemblées`)

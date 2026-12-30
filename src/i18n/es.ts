@@ -355,10 +355,10 @@ export const es: Texts = {
     noSource: 'Versión de desarrollo: el enlace al código fuente aparece en la versión publicada.',
     engines: 'Los motores de ajedrez',
     stockfish: 'analiza tus partidas. Licencia GPL-3.0.', stockfishSource: 'Código fuente de Stockfish.js',
-    maia: 'juega como un humano de tu nivel. Viene de CSSLab, en la Universidad de Toronto. Su código se publica con licencia AGPL-3.0.', maiaSource: 'Código fuente de Maia-3',
+    maia: 'juega como un humano de tu nivel. Viene de CSSLab, en la Universidad de Toronto. El código y la red tienen licencia AGPL-3.0. Tactiqle incluye el archivo de CSSLab sin modificarlo.', maiaSource: 'Código fuente de Maia-3',
     others: 'Los demás componentes',
     othersNote: (n) => `Con otros ${n} componentes pequeños.`,
     all: 'Leer todos los textos de licencia',
-    openings: 'Nombres de aperturas,',
+    openings: 'Nombres de aperturas,', pieces: 'Diseño de las piezas,',
   },
 }
