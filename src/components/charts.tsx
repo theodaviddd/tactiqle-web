@@ -25,7 +25,7 @@ function niceTicks(min: number, max: number, wanted = 4) {
   return ticks
 }
 
-const tip = 'pointer-events-none z-20 w-max max-w-[15rem] rounded-xl bg-foreground px-3 py-2 text-sm text-background shadow-lg'
+const tip = 'pointer-events-none z-20 w-max max-w-[15rem] rounded-xl bg-foreground px-3 py-2 text-sm text-background'
 
 export function Legend({ items }: { items: { name: string; color: string; line?: boolean }[] }) {
   return (
@@ -117,10 +117,10 @@ export function Rows({ rows, max, middle }: { rows: Row[]; max?: number; middle?
         <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
           <span className="min-w-0 font-medium">{r.name}{r.note && <span className="ml-2 text-sm font-normal text-muted-foreground">{r.note}</span>}</span>
           <span className="font-semibold tabular-nums">{r.text ?? (r.value === null ? '–' : t.percent(r.value))}</span>
-          <span aria-hidden className="relative col-span-2 h-2 rounded-full bg-secondary">
-            {!!r.value && <span className="grow-x absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (100 * r.value) / top)}%`, background: r.tone ?? 'var(--series)' }} />}
+          <span aria-hidden className="relative col-span-2 h-1 bg-secondary">
+            {!!r.value && <span className="grow-x absolute inset-y-0 left-0 transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (100 * r.value) / top)}%`, background: r.tone ?? 'var(--series)' }} />}
             {middle !== undefined && <span className="absolute -inset-y-1 w-px bg-muted-foreground/60" style={{ left: `${(100 * middle) / top}%` }} />}
-            {r.mark != null && <span className="absolute -inset-y-1 w-[3px] -translate-x-1/2 rounded-full bg-foreground ring-2 ring-card" style={{ left: `${(100 * r.mark) / top}%` }} />}
+            {r.mark != null && <span className="absolute -inset-y-1 w-[3px] -translate-x-1/2 bg-foreground ring-2 ring-card" style={{ left: `${(100 * r.mark) / top}%` }} />}
           </span>
         </li>
       ))}
@@ -187,7 +187,7 @@ export function ErrorBoard({ squares }: { squares: number[] }) {
   const shown = hover ?? worst
   return (
     <div>
-      <div className="grid grid-cols-8 overflow-hidden rounded-xl" role="img" aria-label={t.charts.errorBoard(name(worst), most)} onPointerLeave={() => setHover(null)}>
+      <div className="grid grid-cols-8" role="img" aria-label={t.charts.errorBoard(name(worst), most)} onPointerLeave={() => setHover(null)}>
         {Array.from({ length: 64 }, (_, n) => {
           const i = (7 - Math.floor(n / 8)) * 8 + (n % 8)
           return (
@@ -239,7 +239,7 @@ export function WeekGrid({ slots }: { slots: { day: string; part: string; games:
 export function OutcomeBar({ wins, draws, losses, className }: { wins: number; draws: number; losses: number; className?: string }) {
   const total = wins + draws + losses || 1
   return (
-    <span className={cn('flex h-2.5 gap-0.5 overflow-hidden rounded-full', className)} role="img" aria-label={t.outcomeBar(wins, draws, losses)}>
+    <span className={cn('flex h-1.5 gap-0.5', className)} role="img" aria-label={t.outcomeBar(wins, draws, losses)}>
       {([[wins, 'var(--win)'], [draws, 'var(--draw)'], [losses, 'var(--critical)']] as const).map(([n, color], i) => n > 0 && (
         <span key={i} className="transition-[flex-grow] duration-500 ease-smooth" style={{ flexGrow: n / total, background: color }} />
       ))}

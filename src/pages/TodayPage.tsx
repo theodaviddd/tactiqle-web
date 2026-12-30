@@ -23,9 +23,9 @@ export function TodayPage() {
   if (data.total_games === 0) return <Welcome />
 
   return (
-    <div className="page space-y-5 sm:space-y-6">
+    <div className="page space-y-10">
       <Hero today={data} />
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+      <div className="grid gap-10 lg:grid-cols-2">
         <Plan today={data} />
         {data.focus ? <FocusCard focus={data.focus} /> : (
           <Panel title={t.today.learning} note={data.analyzed < data.min_games
@@ -39,10 +39,10 @@ export function TodayPage() {
             <h2 className="text-2xl">{t.today.notices}</h2>
             <Link to="/insights" className="link font-semibold">{t.today.seeAll(data.insight_count)}</Link>
           </div>
-          <div className="grid gap-5 sm:gap-6 md:grid-cols-2">{data.insights.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
+          <div className="grid gap-10 md:grid-cols-2">{data.insights.map((i) => <InsightCard key={i.title} insight={i} />)}</div>
         </section>
       )}
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+      <div className="grid gap-10 lg:grid-cols-2">
         {data.session && <LastSession session={data.session} accuracy={data.accuracy} />}
         <Activity activity={data.activity} />
       </div>
@@ -56,12 +56,12 @@ function Hero({ today }: { today: Today }) {
   const puzzle = data?.puzzle
   const color = puzzle?.fen.split(' ')[1] === 'b' ? 'black' : 'white'
   const to = puzzle ? '/puzzles' : '/play'
-  if (!data && !error) return <div className="skeleton h-[27.5rem] !rounded-3xl" />
+  if (!data && !error) return <div className="skeleton h-[27.5rem]" />
   return (
-    <section className="field grid items-center gap-6 overflow-hidden rounded-3xl p-6 sm:grid-cols-[1fr_minmax(0,20rem)] sm:gap-10 sm:p-9 lg:grid-cols-[1fr_minmax(0,23rem)]">
+    <section className="-mt-6 mb-10 grid items-center gap-6 sm:mt-0 sm:grid-cols-[1fr_minmax(0,22rem)] sm:gap-12 lg:grid-cols-[1fr_minmax(0,28rem)]">
       <div>
-        {today.activity.streak > 1 && <p className="font-semibold text-mandarin">{t.today.streak(today.activity.streak)}</p>}
-        <h1 className="mt-1 sm:text-5xl sm:leading-[1.05]">
+        {today.activity.streak > 1 && <p className="font-semibold text-warning">{t.today.streak(today.activity.streak)}</p>}
+        <h1 className="mt-1 !text-[2.75rem] !leading-none sm:!text-6xl">
           {puzzle ? t.today.better(puzzle.played_san) : t.today.upToDate}
         </h1>
         <p className="mt-4 max-w-md text-lg" style={{ color: 'var(--field-muted)' }}>
@@ -70,10 +70,10 @@ function Hero({ today }: { today: Today }) {
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button asChild variant="accent" size="lg"><Link to={to}>{puzzle ? t.today.solve : t.today.playMe}</Link></Button>
-          {puzzle && <Button asChild size="lg" variant="ghost" className="bg-white/10 hover:bg-white/20 hover:text-white"><Link to="/play">{today.live_game_id ? t.today.resume : t.today.playGame}</Link></Button>}
+          {puzzle && <Button asChild size="lg" variant="outline"><Link to="/play">{today.live_game_id ? t.today.resume : t.today.playGame}</Link></Button>}
         </div>
       </div>
-      <Link to={to} tabIndex={-1} aria-hidden className="block transition-transform duration-500 ease-smooth hover:scale-[1.015]">
+      <Link to={to} tabIndex={-1} aria-hidden className="-mx-4 block max-sm:order-first sm:mx-0">
         <Board fen={puzzle?.fen ?? 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'} orientation={color} />
       </Link>
     </section>
@@ -103,16 +103,16 @@ function Plan({ today }: { today: Today }) {
 
   return (
     <Panel title={t.today.plan}>
-      <ol className="-mx-3 -mb-2">
+      <ol className="-mt-2 divide-y">
         {steps.map((step) => (
           <li key={step.to}>
-            <Link to={step.to} className="group flex items-center gap-4 rounded-xl p-3 transition-colors duration-200 hover:bg-secondary">
+            <Link to={step.to} className="group flex items-center gap-4 py-3.5">
               <Ring share={step.share} done={step.done} />
               <span className="min-w-0 flex-1">
                 <span className="block break-words font-semibold">{step.title}</span>
                 <span className="block text-[0.9375rem] text-muted-foreground">{step.text}</span>
               </span>
-              <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-smooth group-hover:translate-x-1 group-hover:text-foreground" aria-hidden />
+              <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 ease-smooth group-hover:text-foreground" aria-hidden />
             </Link>
           </li>
         ))}
@@ -122,7 +122,7 @@ function Plan({ today }: { today: Today }) {
 }
 
 function Ring({ share, done }: { share: number; done: boolean }) {
-  if (done) return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-5 w-5" aria-label={t.today.done} /></span>
+  if (done) return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-mandarin text-mandarin-ink"><Check className="h-5 w-5" aria-label={t.today.done} /></span>
   return (
     <svg viewBox="0 0 36 36" className="h-9 w-9 shrink-0 -rotate-90" aria-hidden>
       <circle cx={18} cy={18} r={15.5} fill="none" strokeWidth={3.5} className="stroke-input" />
@@ -154,8 +154,8 @@ function LastSession({ session: s, accuracy }: { session: Session; accuracy: num
       <ul className="mt-6 flex flex-wrap gap-2">
         {s.results.map((g) => {
           const text = g.outcome ? t.outcomes[g.outcome] : '–'
-          const className = cn('flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white transition-transform duration-200', g.done && 'hover:scale-110')
-          const style = { background: g.outcome === 'win' ? 'var(--series)' : g.outcome === 'loss' ? 'var(--critical)' : 'hsl(var(--muted-foreground))' }
+          const className = cn('flex h-9 w-9 items-center justify-center rounded-sm text-sm font-semibold')
+          const style = { background: g.outcome === 'win' ? 'var(--series)' : g.outcome === 'loss' ? 'transparent' : 'var(--other)', color: g.outcome === 'loss' ? 'hsl(var(--foreground))' : 'hsl(var(--background))', boxShadow: g.outcome === 'loss' ? 'inset 0 0 0 1px hsl(var(--input))' : undefined }
           const label = `${text} ${t.against(g.opponent)}`
           return <li key={g.id}>{g.done
             ? <Link to={`/games/${g.id}`} title={label} aria-label={label} className={className} style={style}>{text[0]}</Link>
@@ -178,8 +178,8 @@ function Activity({ activity }: { activity: Today['activity'] }) {
           return (
             <li key={d.date} className="flex h-full min-w-0 flex-1 flex-col justify-end gap-2 text-center"
               title={t.pair(date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }), `${t.games(d.games)}, ${t.puzzles(d.puzzles)}`)}>
-              <span className={cn('grow-y block rounded-md', !total && 'bg-secondary')} style={{ height: total ? `${Math.max(8, (80 * total) / top)}%` : 6, animationDelay: `${i * 25}ms`, ...(total && { background: 'var(--series)' }) }} />
-              <span className={cn('text-xs', i === activity.days.length - 1 ? 'font-bold' : 'text-muted-foreground')}>{date.toLocaleDateString(locale, { weekday: 'narrow' })}</span>
+              <span className={cn('grow-y block', !total && 'bg-secondary')} style={{ height: total ? `${Math.max(8, (80 * total) / top)}%` : 6, animationDelay: `${i * 25}ms`, ...(total && { background: 'var(--series)' }) }} />
+              <span className={cn('text-xs', i === activity.days.length - 1 ? 'font-semibold' : 'text-muted-foreground')}>{date.toLocaleDateString(locale, { weekday: 'narrow' })}</span>
             </li>
           )
         })}
@@ -190,9 +190,9 @@ function Activity({ activity }: { activity: Today['activity'] }) {
 
 function Welcome() {
   return (
-    <div className="page mx-auto max-w-4xl space-y-6">
-      <section className="field rounded-3xl p-7 sm:p-10">
-        <h1 className="sm:text-5xl sm:leading-[1.05]">{t.today.welcome}</h1>
+    <div className="page max-w-4xl space-y-10">
+      <section className="pt-6">
+        <h1 className="!text-5xl !leading-none">{t.today.welcome}</h1>
         <p className="mt-4 max-w-xl text-lg" style={{ color: 'var(--field-muted)' }}>
           {t.today.welcomeNote}
         </p>

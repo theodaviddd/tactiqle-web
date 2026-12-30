@@ -6,7 +6,7 @@ import { t } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { ErrorNote } from '@/components/Feedback'
 
-const field = 'h-11 w-full min-w-0 rounded-full border border-input bg-raised px-4 transition-colors duration-200 hover:border-foreground/40'
+const field = 'h-11 w-full min-w-0 rounded border border-input bg-transparent px-3 transition-colors duration-200 hover:border-foreground/40'
 
 export function ChessComForm({ current }: { current?: string | null }) {
   const client = useQueryClient()

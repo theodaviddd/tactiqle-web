@@ -101,9 +101,9 @@ export function PuzzlesPage() {
 
         <div aria-live="polite" className="space-y-4">
           {!over && state.step > 0 && <p className="rise font-semibold text-good">{t.puzzle.goOn}</p>}
-          {state.hint && <p className="rise rounded-xl bg-secondary px-4 py-3">{state.hint.text}</p>}
+          {state.hint && <p className="rise border-y py-3">{state.hint.text}</p>}
           {over && state.after && (
-            <section className="panel rise space-y-3 p-5 sm:p-6">
+            <section className="panel rise space-y-3">
               <h2 className="flex items-center gap-2 text-2xl">
                 {state.phase === 'solved'
                   ? <><Check className="h-6 w-6 text-good" aria-hidden /> {t.puzzle.solved}</>

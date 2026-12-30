@@ -1,13 +1,8 @@
 {
   "briques": [
     {
-      "nom": "@fontsource-variable/figtree",
-      "version": "6.0.0",
-      "licence": "OFL-1.1"
-    },
-    {
-      "nom": "@fontsource-variable/outfit",
-      "version": "6.0.0",
+      "nom": "@fontsource-variable/instrument-sans",
+      "version": "5.3.1",
       "licence": "OFL-1.1"
     },
     {

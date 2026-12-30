@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tactiqle · Improve from your own chess games</title>
+<meta name="description" content="Tactiqle reads your chess games, finds the mistake you repeat most and turns it into puzzles. Free, in your browser.">
+<link rel="canonical" href="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/en/">
+<link rel="alternate" hreflang="fr" href="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/">
+<link rel="alternate" hreflang="en" href="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/en/">
+<link rel="alternate" hreflang="es" href="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/es/">
+<link rel="icon" href="/tactiqle/app/chess-knight.svg#/../../../chess-knight.svg">
+<meta name="theme-color" content="#10100e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/en/">
+<meta property="og:title" content="Tactiqle · Improve from your own chess games">
+<meta property="og:description" content="Tactiqle reads your chess games, finds the mistake you repeat most and turns it into puzzles. Free, in your browser.">
+<meta property="og:image" content="https://essai.pixlesolutions.com/tactiqle/app/decouvrir/en/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:dark;--fond:#10100e;--surface:#1c1b19;--trait:#2d2b28;--texte:#eeebe6;--second:#9f9b92;--accent:#f79a3e;--bouton:#f79a3e;--sur-bouton:#1c1206}
+@font-face{font-family:"texte";src:url(/tactiqle/app/decouvrir/texte.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}@font-face{font-family:"titre";src:url(/tactiqle/app/decouvrir/titre.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}:root{--corps:"texte",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--titres:"titre",var(--corps);--graisse:600;--etroit:78%;--rond:.25rem}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--fond);color:var(--texte);font:1.0625rem/1.55 var(--corps);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul{list-style:none}a{color:inherit}img{display:block;width:100%;height:auto}:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:var(--rond)}
+.large{max-width:66rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:var(--titres);font-weight:var(--graisse);font-stretch:var(--etroit);text-wrap:balance}h1{font-size:clamp(2.75rem,6vw,4.25rem);line-height:1;letter-spacing:-.015em}h2{font-size:clamp(1.75rem,3.4vw,2.5rem);line-height:1.1;letter-spacing:-.01em}h3{font-size:1.25rem;line-height:1.3}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem}.marque{display:flex;align-items:center;gap:.625rem;font:var(--graisse) 1.25rem/1 var(--titres);font-stretch:var(--etroit);text-decoration:none;min-height:2.75rem}.marque img{width:2rem;height:2rem;border-radius:.5rem}
+.barre>a:last-child{min-height:2.75rem;display:flex;align-items:center;color:var(--second);text-decoration:none}.barre>a:last-child:hover{color:var(--texte)}
+.ouverture{display:grid;gap:3rem;padding-top:clamp(2rem,6vw,5rem)}.ouverture p{font-size:1.1875rem;line-height:1.5;margin-top:1.25rem;max-width:36ch}
+.bouton{display:inline-flex;align-items:center;min-height:3.5rem;padding:0 1.75rem;margin-top:2rem;border-radius:var(--rond);font-weight:600;font-size:1.125rem;text-decoration:none;background:var(--bouton);color:var(--sur-bouton)}
+.ouverture .note{font-size:1rem;margin-top:1rem;max-width:none;color:var(--second)}
+.tel{border-radius:1.5rem;border:1px solid var(--trait);overflow:hidden}
+.ouverture .tel{width:min(100%,21rem);margin:0 auto;border-radius:1.5rem 1.5rem 0 0;border-bottom:0;height:27rem}
+.motif{height:clamp(5rem,12vw,10rem);background:repeat-x center/auto 100%}
+section{padding-block:clamp(4rem,8vw,6.5rem)}section+section{border-top:1px solid var(--trait)}.tete p{margin-top:.75rem;color:var(--second);max-width:52ch}.tete{margin-bottom:clamp(2rem,4vw,3rem)}
+.egalites li{border-top:1px solid var(--trait)}.egalites li:last-child{border-bottom:1px solid var(--trait)}
+.egalites a{display:grid;grid-template-columns:minmax(0,1fr) 2.25rem minmax(0,1fr);align-items:baseline;padding:1rem 0;text-decoration:none;font-size:1.625rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+.quoi{grid-column:1/-1;font-size:1rem;letter-spacing:0;color:var(--second);margin-bottom:.25rem}.signe{text-align:center;color:var(--second)}.egalites b{font-weight:600;color:var(--accent)}
+.ecrans{display:grid;gap:3.5rem}.ecrans article{max-width:22rem;margin:0 auto}.ecrans h3{margin-top:1.5rem}.ecrans p{margin-top:.5rem;color:var(--second)}
+.listes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 1.5rem}.listes ul{margin-top:.5rem}.listes li{color:var(--second);padding:.375rem 0}.listes li:has(a){padding:0}.listes li a{display:flex;align-items:center;min-height:2.75rem;color:var(--second);text-decoration:none}
+.calcul li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.125rem 1rem;padding:1rem 0;border-top:1px solid var(--trait);font-variant-numeric:tabular-nums}.calcul .detail{grid-row:2;color:var(--second)}.calcul b{font-size:1.25rem;font-weight:600;white-space:nowrap}.calcul .total{border-top-color:var(--texte)}.calcul .total b{font:var(--graisse) clamp(1.75rem,6vw,2.75rem)/1 var(--titres);font-stretch:var(--etroit);color:var(--accent)}
+.etapes{display:grid;gap:2.5rem}.etapes ol{list-style:none;counter-reset:e;margin-top:1rem}.etapes li{counter-increment:e;display:grid;grid-template-columns:2rem 1fr;padding:.75rem 0;border-top:1px solid var(--trait)}.etapes li::before{content:counter(e);color:var(--second)}
+dl{display:grid;gap:2.25rem}dt{font-weight:600;font-size:1.125rem}dd{margin-top:.375rem;color:var(--second);max-width:52ch}dd a{color:var(--texte);text-underline-offset:.2em}
+.fin{border-top:1px solid var(--trait);padding-block:clamp(4rem,8vw,6.5rem)}footer{border-top:1px solid var(--trait);padding-block:1.5rem;color:var(--second);font-size:1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;justify-content:space-between}footer a{display:inline-flex;align-items:center;min-height:2.75rem;text-underline-offset:.25em}
+@media(hover:hover){.egalites a:hover .quoi,.listes a:hover{color:var(--texte)}.listes a:hover{text-decoration:underline;text-underline-offset:.25em}}
+@media(min-width:48rem){.ecrans{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:2rem}.listes{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}.calcul li{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;padding:1.125rem 0}.calcul .detail{grid-row:auto}.calcul b{min-width:14rem;text-align:right}.etapes,dl{grid-template-columns:1fr 1fr;gap:3rem}
+.egalites a{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 4rem minmax(0,1fr);font-size:clamp(1.75rem,3.2vw,2.5rem);padding:1.125rem 0}.quoi{grid-column:auto;font-size:1.0625rem;margin:0}.a{text-align:right}}
+@media(min-width:60rem){.ouverture{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;gap:4rem}.ouverture>div:first-child{padding-bottom:clamp(4rem,8vw,7rem);align-self:center}.ouverture .tel{height:34rem;width:22rem}}</style>
+</head>
+<body>
+<header class="haut"><div class="large barre"><a class="marque" href="/tactiqle/app/"><img src="/tactiqle/app/chess-knight.svg#/../../../chess-knight.svg" width="32" height="32" alt="">Tactiqle</a><a href="/tactiqle/app/">Open Tactiqle</a></div>
+<div class="large ouverture"><div><h1>Which mistake<br>keeps coming back?</h1><p>Tactiqle reads your chess games, finds what costs you most and gets you to work on it.</p><a class="bouton" href="/tactiqle/app/">Open Tactiqle</a><p class="note">Free, in your browser. Sign in with a code sent by email.</p></div><div class="tel"><img src="/tactiqle/app/decouvrir/en/ecran-accueil.jpg" width="780" height="1688" alt="Tactiqle on a phone" fetchpriority="high"></div></div></header>
+<div class="motif" style="background-image:url(/tactiqle/app/decouvrir/motif.svg)"></div>
+<main class="large"><section id="ecrans"><div class="tete"><h2>Your mistakes become your training</h2></div><div class="ecrans"><article><div class="tel"><img src="/tactiqle/app/decouvrir/en/ecran-axe.jpg" width="780" height="1688" alt="One focus at a time" loading="lazy"></div><h3>One focus at a time</h3><p>Tactiqle picks the mistake that costs you most. It counts how often it comes back, before and since.</p></article><article><div class="tel"><img src="/tactiqle/app/decouvrir/en/ecran-puzzle.jpg" width="780" height="1688" alt="Puzzles from your own games" loading="lazy"></div><h3>Puzzles from your own games</h3><p>The position is yours, and so is the bad move. Your turn to find a better one.</p></article><article><div class="tel"><img src="/tactiqle/app/decouvrir/en/ecran-partie.jpg" width="780" height="1688" alt="The moment it all turned" loading="lazy"></div><h3>The moment it all turned</h3><p>Each game gets a summary: the moves that cost you, and one thing to remember.</p></article><article><div class="tel"><img src="/tactiqle/app/decouvrir/en/ecran-jouer.jpg" width="780" height="1688" alt="An opponent at your level" loading="lazy"></div><h3>An opponent at your level</h3><p>It plays like a real player, mistakes included. You can ask it to warn you before a big blunder.</p></article></div></section>
+<section id="etapes"><div class="tete"><h2>Getting started</h2></div><div class="etapes"><div><h3>With a Chess.com account</h3><ol><li>Type your Chess.com username: no password is needed.</li><li>Tactiqle imports your public games.</li><li>The analysis runs on your device. Keep the page open.</li></ol></div><div><h3>With a file</h3><ol><li>Export your games as PGN.</li><li>Choose the file in Tactiqle.</li><li>Type your name as it appears in the file.</li></ol></div></div></section>
+<section id="questions"><div class="tete"><h2>Before you start</h2></div><dl><div><dt>Do I need an account?</dt><dd>Yes, to keep your games and your progress. An email address is enough: you get a code, with no password.</dd></div><div><dt>Where does the analysis run?</dt><dd>In your browser, with Stockfish and Maia-3. Your games and results are then kept on our server, in France.</dd></div><div><dt>How long does it take?</dt><dd>It depends on your device and on how many games you have. You can pause the analysis and pick it up later.</dd></div><div><dt>Is Tactiqle part of Chess.com?</dt><dd>No. Tactiqle is not affiliated with Chess.com. It only reads the games Chess.com makes public.</dd></div><div><dt>Can I delete everything?</dt><dd>Yes, in the settings: your account and all your games go together.</dd></div><div><dt>Is Tactiqle on the App Store or Google Play?</dt><dd>No. Tactiqle runs in the browser, on phones and computers, in English, French and Spanish.</dd></div><div><dt>Are the screens on this page real?</dt><dd>They are real screens from the app. The player, Alex, and the games are made up.</dd></div></dl></section></main>
+<div class="fin"><div class="large"><h2>Your next game starts with your last one.</h2><a class="bouton" href="/tactiqle/app/">Open Tactiqle</a></div></div>
+<footer class="large"><span>Tactiqle, an app by <a href="https://pixlesolutions.com">Pixle Solutions</a></span><a href="/tactiqle/app/decouvrir/en/confidentialite/">Privacy policy</a><a href="/tactiqle/app/decouvrir/" lang="fr" hreflang="fr">Français</a><a href="/tactiqle/app/decouvrir/es/" lang="es" hreflang="es">Español</a></footer>
+</body>
+</html>

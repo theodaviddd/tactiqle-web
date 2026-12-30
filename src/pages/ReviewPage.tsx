@@ -101,7 +101,7 @@ function Review({ game }: { game: GameReport }) {
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {move && (
-            <section className="panel min-h-[9.5rem] p-5 sm:p-6" aria-live={playing ? 'off' : 'polite'}>
+            <section className="panel min-h-[9.5rem]" aria-live={playing ? 'off' : 'polite'}>
               <div key={ply} className="appear"><MoveComment move={move} /></div>
             </section>
           )}
@@ -124,9 +124,9 @@ function Review({ game }: { game: GameReport }) {
 function EvalBar({ win, text, bottom }: { win: number; text: string; bottom: Color }) {
   const white = Math.max(3, Math.min(97, win))
   return (
-    <div className={cn('flex w-3.5 shrink-0 overflow-hidden rounded-full bg-[#17323a] ring-1 ring-border sm:w-4', bottom === 'white' ? 'flex-col-reverse' : 'flex-col')}
+    <div className={cn('flex w-3.5 shrink-0 overflow-hidden bg-[#24221f] ring-1 ring-border sm:w-4', bottom === 'white' ? 'flex-col-reverse' : 'flex-col')}
       role="img" aria-label={t.review.evalBar(t.percent(Math.round(win)), text)} title={text}>
-      <span className="block w-full bg-[#f4f8f8] transition-[height] duration-500 ease-smooth" style={{ height: `${white}%` }} />
+      <span className="block w-full bg-[#f4f0e8] transition-[height] duration-500 ease-smooth" style={{ height: `${white}%` }} />
     </div>
   )
 }
@@ -145,7 +145,7 @@ function Summary({ report, me, known, names, errors, ply, onPick }: {
   ] as [string, React.ReactNode, React.ReactNode][]
   return (
     <div className="space-y-5">
-      <section className="panel p-5 sm:p-6">
+      <section className="panel">
         {report.story.length > 0
           ? <p className="text-lg leading-relaxed">{report.story.join(' ')}</p>
           : <p className="text-lg">{errors ? t.review.toReview(errors) : t.review.clean}</p>}
@@ -156,7 +156,7 @@ function Summary({ report, me, known, names, errors, ply, onPick }: {
               {report.moments.map((m) => (
                 <li key={m.ply}>
                   <button onClick={() => onPick(m.ply)} aria-current={m.ply === ply || undefined}
-                    className={cn('h-full w-full rounded-xl px-3 py-2 text-left transition duration-200 active:scale-[0.97]', m.ply === ply ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-accent')}>
+                    className={cn('h-full w-full rounded-xl px-3 py-2 text-left transition duration-200', m.ply === ply ? 'bg-primary text-primary-foreground' : 'bg-secondary hover:bg-accent')}>
                     <span className="block font-semibold">{m.text}{labels[m.label].mark}</span>
                     <span className={cn('block text-sm', m.ply !== ply && 'text-muted-foreground')}>{known ? (m.color === me ? t.you : t.review.opponent) : m.color === 'white' ? t.white : t.black}, −{t.percent(m.drop)}</span>
                   </button>
@@ -169,7 +169,7 @@ function Summary({ report, me, known, names, errors, ply, onPick }: {
           <p className="mt-5 border-t pt-4"><strong>{t.review.lesson(report.lesson.name.toLowerCase())} </strong>{report.lesson.advice}</p>
         )}
       </section>
-      <section className="panel p-5 sm:p-6">
+      <section className="panel">
         <table className="w-full table-fixed text-center">
           <thead>
             <tr>
@@ -226,7 +226,7 @@ function MoveList({ moves, ply, onPick }: { moves: MoveRow[]; ply: number; onPic
     else rows[rows.length - 1].push(m)
   }
   return (
-    <ol ref={list} className="panel relative max-h-[26rem] overflow-y-auto p-3">
+    <ol ref={list} className="panel relative max-h-[26rem] overflow-y-auto">
       {rows.map((row) => (
         <li key={row[0].ply} className="grid grid-cols-[2.5rem_1fr_1fr] items-center">
           <span className="text-right text-sm tabular-nums text-muted-foreground">{Math.ceil(row[0].ply / 2)}.&nbsp;</span>

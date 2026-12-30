@@ -54,20 +54,20 @@ export function Board({ fen, orientation, movable = null, onMove, lastMove, arro
   }
 
   const styles: Record<string, React.CSSProperties> = {}
-  if (lastMove) for (const s of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) styles[s] = { background: 'rgba(250, 176, 88, 0.72)' }
-  for (const s of highlight) styles[s] = { background: 'rgba(0, 128, 156, 0.7)' }
+  if (lastMove) for (const s of [lastMove.slice(0, 2), lastMove.slice(2, 4)]) styles[s] = { background: 'rgba(247, 154, 62, 0.42)' }
+  for (const s of highlight) styles[s] = { background: 'rgba(247, 154, 62, 0.55)' }
   if (selected) styles[selected] = { background: 'rgba(247, 154, 62, 0.9)' }
   for (const m of targets) {
     styles[m.to] = {
       ...styles[m.to],
       backgroundImage: m.captured
-        ? 'radial-gradient(circle, transparent 60%, rgba(9,40,48,0.42) 62%)'
-        : 'radial-gradient(circle, rgba(9,40,48,0.42) 18%, transparent 20%)',
+        ? 'radial-gradient(circle, transparent 60%, rgba(20,18,14,0.42) 62%)'
+        : 'radial-gradient(circle, rgba(20,18,14,0.42) 18%, transparent 20%)',
     }
   }
 
   return (
-    <div ref={box} className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: 1 }}>
+    <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: 1 }}>
       {width > 0 && (
         <Chessboard
           boardWidth={width}

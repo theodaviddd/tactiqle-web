@@ -26,11 +26,11 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
 }) {
   const { box, at } = useSlider(value + options.length)
   return (
-    <div ref={box} role="group" aria-label={label} className={cn('relative flex rounded-full bg-secondary p-1', className)}>
-      {at && <span aria-hidden className="absolute rounded-full bg-raised shadow-sm transition-all duration-300 ease-smooth" style={at} />}
+    <div ref={box} role="group" aria-label={label} className={cn('relative flex rounded border p-1', className)}>
+      {at && <span aria-hidden className="absolute rounded-sm bg-raised transition-all duration-300 ease-smooth" style={at} />}
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={v === value} data-active={v === value} onClick={() => onChange(v)}
-          className={cn('relative min-h-[2.25rem] flex-1 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors duration-200',
+          className={cn('relative min-h-[2.25rem] flex-1 whitespace-nowrap rounded-sm px-3.5 text-sm font-semibold transition-colors duration-200',
             v === value ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>{text}</button>
       ))}
     </div>
@@ -41,7 +41,7 @@ export function Panel({ title, note, action, children, className }: {
   title?: string; note?: React.ReactNode; action?: React.ReactNode; children?: React.ReactNode; className?: string
 }) {
   return (
-    <section className={cn('panel min-w-0 p-5 sm:p-6', className)}>
+    <section className={cn('panel min-w-0', className)}>
       {(title || action) && (
         <div className="flex flex-wrap items-start justify-between gap-3">
           {title && <h2>{title}</h2>}
@@ -75,7 +75,7 @@ export function Stat({ label, value, note, tone }: { label: string; value: React
   return (
     <div className="min-w-0">
       <p className="text-[0.9375rem] text-muted-foreground">{label}</p>
-      <p className="display mt-0.5 text-3xl font-semibold tabular-nums">{value}</p>
+      <p className="display mt-0.5 text-4xl font-semibold tabular-nums">{value}</p>
       {note && <p className={cn('mt-0.5 text-sm', tone === 'good' ? 'text-good' : tone === 'bad' ? 'text-destructive' : 'text-muted-foreground')}>{note}</p>}
     </div>
   )

@@ -7,15 +7,16 @@ import { Panel, Segmented } from '@/components/ui/kit'
 import { language, languages, setLanguage, t } from '@/i18n'
 import type { Account } from '@/lib/account'
 
-const field = 'h-11 w-full min-w-0 rounded-full border border-input bg-raised px-4 transition-colors duration-200 hover:border-foreground/40'
+const field = 'h-11 w-full min-w-0 rounded border border-input bg-transparent px-3 transition-colors duration-200 hover:border-foreground/40'
 
 export function LegalLinks({ account }: { account: Account }) {
   const { data } = useQuery({ queryKey: ['legal'], queryFn: account.pages, staleTime: Infinity })
-  if (!data?.mentions && !data?.confidentialite) return null
+  // La confidentialité est livrée avec l'app, à côté de sa présentation. Les mentions légales viennent du service de comptes.
+  const privacy = data?.confidentialite ?? `${import.meta.env.BASE_URL}decouvrir/${language === 'fr' ? '' : `${language}/`}confidentialite/`
   return (
     <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-      {data.mentions && <a className="link" href={data.mentions} target="_blank" rel="noreferrer">{t.account.legal}</a>}
-      {data.confidentialite && <a className="link" href={data.confidentialite} target="_blank" rel="noreferrer">{t.account.privacy}</a>}
+      {data?.mentions && <a className="link" href={data.mentions} target="_blank" rel="noreferrer">{t.account.legal}</a>}
+      <a className="link" href={privacy} target="_blank" rel="noreferrer">{t.account.privacy}</a>
     </p>
   )
 }

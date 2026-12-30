@@ -23,7 +23,7 @@ export function AnalysisStatus({ status }: { status: Status }) {
     : importing ? t.analysis.importing(months_left)
       : pace !== null && pending > 5 ? t.analysis.left(duration(pace * pending)) : t.analysis.keepOpen
   return (
-    <div className="appear rounded-2xl p-3.5" style={{ background: 'var(--field-soft)' }}>
+    <div className="appear border-t pt-3.5">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1" role={error ? 'alert' : 'status'}>
           <p className="text-sm font-semibold tabular-nums">{t.analysis.done(done, total)}</p>
@@ -31,13 +31,13 @@ export function AnalysisStatus({ status }: { status: Status }) {
         </div>
         {pending > 0 && (
           <button onClick={stopped ? resume : () => setPaused(true)} aria-label={stopped ? t.analysis.resume : t.analysis.pause}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 transition duration-200 hover:bg-white/20 active:scale-95">
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded border border-input transition duration-200 hover:border-foreground">
             {stopped ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
           </button>
         )}
       </div>
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/25" aria-hidden>
-        <div className="h-full rounded-full bg-mandarin transition-[width] duration-1000 ease-smooth" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
+      <div className="mt-3 h-0.5 bg-secondary" aria-hidden>
+        <div className="h-full bg-mandarin transition-[width] duration-1000 ease-smooth" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
       </div>
     </div>
   )

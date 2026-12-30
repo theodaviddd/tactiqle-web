@@ -56,12 +56,12 @@ function Setup({ focus, onStart }: { focus?: string; onStart: (l: Live) => void 
   return (
     <div className="page grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
       <div>
-        <h1 className="sm:text-5xl sm:leading-[1.05]">{t.play.title}</h1>
+        <h1 className="!text-5xl !leading-none">{t.play.title}</h1>
         <p className="mt-3 max-w-prose text-lg text-muted-foreground">
           {rival?.known ? t.play.likeKnown : t.play.likeHuman}
           {focus && ` ${t.play.focus(focus.toLowerCase())}`}
         </p>
-        <div className="panel mt-7 space-y-7 p-5 sm:p-7">
+        <div className="panel mt-7 space-y-7">
           <Choice legend={t.play.youPlay} value={color} onChange={setColor}
             options={[['white', t.play.white], ['random', t.play.random], ['black', t.play.black]]} />
           <Choice legend={t.play.role} value={guided ? 'guided' : 'silent'} onChange={(v) => setGuided(v === 'guided')}
@@ -154,7 +154,7 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
           onMove={onMove} arrows={arrows} highlight={hint?.squares.length === 1 ? hint.squares : []} />
       </div>
       <div className="flex flex-col gap-4">
-        <section className="panel min-h-[11rem] p-5 sm:p-6" aria-live="polite">
+        <section className="panel min-h-[11rem]" aria-live="polite">
           <div key={`${live.moves.length}-${live.pending}-${hint?.level}-${busy && !!optimistic}-${over}`} className="appear">
           {over ? <Result live={live} />
             : live.pending && live.feedback ? <Warning live={live} reveal={reveal} />
@@ -222,7 +222,7 @@ function Advice({ live, hint, showThreat }: { live: Live; hint: Hint | null; sho
       )}
       {live.check && <p className="font-medium">{t.play.check}</p>}
       {live.threat && <p>{showThreat ? live.threat.text : t.play.prepares}</p>}
-      {hint && <p className="rounded-xl bg-secondary px-4 py-3">{hint.text}</p>}
+      {hint && <p className="border-y py-3">{hint.text}</p>}
       {!f && !live.threat && !hint && !live.check && <p className="text-muted-foreground">{t.play.yourMove}</p>}
     </div>
   )
@@ -247,7 +247,7 @@ function Moves({ sans }: { sans: string[] }) {
   useEffect(() => { if (end.current) end.current.scrollTop = end.current.scrollHeight }, [sans.length])
   if (!sans.length) return null
   return (
-    <div ref={end} className="panel max-h-48 overflow-y-auto p-5 leading-8">
+    <div ref={end} className="panel max-h-48 overflow-y-auto leading-8">
       {sans.map((san, i) => <span key={i} className="mr-2 inline-block">{i % 2 === 0 && <span className="text-muted-foreground">{i / 2 + 1}. </span>}{san}</span>)}
     </div>
   )

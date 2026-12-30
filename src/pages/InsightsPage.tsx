@@ -84,11 +84,11 @@ function TopicTabs({ active, search, notes }: { active: string; search: string; 
           return (
             <NavLink key={key} to={{ pathname: `/insights/${path}`, search }} data-active={path === active} aria-current={path === active ? 'page' : undefined}
               className={cn('flex h-12 items-center gap-2 px-3.5 font-semibold transition-colors duration-200', path === active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
-              {t.insights.topics[key]}{count > 0 && <span className="rounded-full bg-secondary px-2 text-sm tabular-nums" aria-label={t.insights.count(count)}>{count}</span>}
+              {t.insights.topics[key]}{count > 0 && <span className="text-sm tabular-nums text-muted-foreground" aria-label={t.insights.count(count)}>{count}</span>}
             </NavLink>
           )
         })}
-        {at && <span aria-hidden className="absolute bottom-0 h-[3px] rounded-full bg-primary transition-all duration-300 ease-smooth" style={{ left: at.left + 14, width: at.width - 28 }} />}
+        {at && <span aria-hidden className="absolute bottom-0 h-0.5 bg-mandarin transition-all duration-300 ease-smooth" style={{ left: at.left + 14, width: at.width - 28 }} />}
       </div>
     </nav>
   )
@@ -271,8 +271,8 @@ function Weaknesses({ data }: { data: Report }) {
             <Collapse summary={
               <span className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-2 sm:grid-cols-[13rem_1fr_3rem]">
                 <span className="font-medium">{w.name}</span>
-                <span className="order-last col-span-2 h-2 rounded-full bg-secondary sm:order-none sm:col-span-1">
-                  <span className="grow-x block h-full rounded-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (w.share / max) * 100)}%`, background: 'var(--series)' }} />
+                <span className="order-last col-span-2 h-1 bg-secondary sm:order-none sm:col-span-1">
+                  <span className="grow-x block h-full transition-[width] duration-500 ease-smooth" style={{ width: `${Math.max(1, (w.share / max) * 100)}%`, background: 'var(--series)' }} />
                 </span>
                 <span className="text-right font-semibold tabular-nums">{t.percent(w.share)}</span>
               </span>
@@ -286,7 +286,7 @@ function Weaknesses({ data }: { data: Report }) {
                 <p className="flex flex-wrap gap-2 pt-1">
                   {w.examples.map((e) => (
                     <Link key={`${e.game_id}-${e.ply}`} to={`/games/${e.game_id}?ply=${e.ply}`}
-                      className="rounded-full bg-secondary px-3 py-1.5 text-sm font-semibold transition duration-200 hover:bg-primary hover:text-primary-foreground">{t.insights.insteadOf(e.san, e.best_san)}</Link>
+                      className="link py-1.5 pr-3 text-sm font-semibold">{t.insights.insteadOf(e.san, e.best_san)}</Link>
                   ))}
                 </p>
               </div>

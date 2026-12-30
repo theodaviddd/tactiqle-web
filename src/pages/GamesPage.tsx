@@ -56,7 +56,7 @@ export function GamesPage() {
           <label className="relative min-w-[13rem] flex-1 sm:max-w-xs">
             <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setLimit(PAGE) }} placeholder={t.library.search} aria-label={t.library.searchLabel}
-              className="h-11 w-full rounded-full border border-input bg-transparent pl-11 pr-4 transition-colors duration-200 placeholder:text-muted-foreground hover:border-foreground/40" />
+              className="h-11 w-full rounded border border-input bg-transparent pl-11 pr-4 transition-colors duration-200 placeholder:text-muted-foreground hover:border-foreground/40" />
           </label>
         </div>
       )}
@@ -65,7 +65,7 @@ export function GamesPage() {
           <ErrorNote error={sync.error} />
           {sync.data && !sync.data.added && <p role="status" className="rise text-muted-foreground">{t.library.nothingNew}</p>}
           {status.failed > 0 && (
-            <p className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary px-4 py-3">
+            <p className="flex flex-wrap items-center gap-3 border-y py-3">
               {t.library.failed(status.failed)}
               <Button size="sm" variant="outline" onClick={() => retry.mutate()}>{t.library.retry}</Button>
             </p>
@@ -77,7 +77,7 @@ export function GamesPage() {
         {days.map(([day, list]) => (
           <section key={day}>
             <h2 className="mb-2 text-base text-muted-foreground">{dayName(day)}</h2>
-            <ul className="panel divide-y overflow-hidden">{list.map((g) => <Row key={g.id} game={g} />)}</ul>
+            <ul className="divide-y border-t">{list.map((g) => <Row key={g.id} game={g} />)}</ul>
           </section>
         ))}
         {!games.length && !empty && <p className="py-8 text-muted-foreground">{t.library.noMatch}</p>}
