@@ -71,6 +71,14 @@ test('chaque langue suit sa typographie', () => {
   assert.equal(texts.es.games(1), '1 partida')
 })
 
+test('sombre par défaut, même sur un appareil réglé en clair', async () => {
+  const { pickTheme, isLight } = await vite.ssrLoadModule('/src/lib/theme.ts')
+  for (const saved of [null, '', 'dark', 'autre']) assert.equal(isLight(pickTheme(saved), true), false)
+  assert.equal(isLight(pickTheme('light'), false), true)
+  assert.equal(isLight(pickTheme('system'), true), true)
+  assert.equal(isLight(pickTheme('system'), false), false)
+})
+
 test('la langue vient du choix, puis de l’appareil, puis de l’anglais', () => {
   assert.equal(pickLanguage('es', 'fr-FR'), 'es')
   assert.equal(pickLanguage(null, 'fr-CA'), 'fr')

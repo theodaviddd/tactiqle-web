@@ -6,6 +6,49 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
+    --background: 192 48% 7%;
+    --foreground: 186 22% 93%;
+    --card: 192 42% 10.5%;
+    --card-foreground: 186 22% 93%;
+    --raised: 192 30% 26%;
+    --primary: 187 52% 55%;
+    --primary-foreground: 192 60% 7%;
+    --secondary: 192 32% 16%;
+    --secondary-foreground: 186 22% 93%;
+    --muted: 192 32% 16%;
+    --muted-foreground: 188 14% 67%;
+    --accent: 192 32% 17%;
+    --accent-foreground: 186 22% 93%;
+    --good: 154 48% 57%;
+    --destructive: 7 76% 68%;
+    --destructive-foreground: 192 60% 7%;
+    --warning: 31 90% 63%;
+    --border: 192 26% 19%;
+    --input: 191 18% 36%;
+    --ring: 187 52% 55%;
+    /* Aplats de couleur : barre latérale et panneau vedette. */
+    --field: #0d333d;
+    --field-soft: #17495a;
+    --field-ink: #f2f8f9;
+    --field-muted: #a4c4cb;
+    /* Marques des graphiques. */
+    --series: #1ba3bf;
+    --other: #6f868c;
+    --win: #1ba3bf;
+    --draw: #5d7378;
+    --critical: #dd6455;
+    --below: #cb7a28;
+    --grid: #1d3a42;
+    --square-light: #bfd2d6;
+    --square-dark: #44798a;
+    --radius: 0.875rem;
+    --mandarin: #f79a3e;
+    --mandarin-ink: #2b1703;
+  }
+
+  /* Seulement si la personne choisit le clair (lib/theme.ts). */
+  :root[data-light] {
     color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 191 45% 12%;
@@ -27,15 +70,10 @@
     --border: 188 18% 87%;
     --input: 190 12% 70%;
     --ring: 190 78% 30%;
-    --radius: 0.875rem;
-    /* Aplats de couleur : barre latérale et panneau vedette. */
     --field: #0c3a45;
     --field-soft: #155160;
     --field-ink: #ffffff;
     --field-muted: #b3d0d6;
-    --mandarin: #f79a3e;
-    --mandarin-ink: #2b1703;
-    /* Marques des graphiques. */
     --series: #00809c;
     --other: #93a7ac;
     --win: #00809c;
@@ -45,45 +83,6 @@
     --grid: #dde7e8;
     --square-light: #e4eef0;
     --square-dark: #5b96a3;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --background: 192 48% 7%;
-      --foreground: 186 22% 93%;
-      --card: 192 42% 10.5%;
-      --card-foreground: 186 22% 93%;
-      --raised: 192 30% 26%;
-      --primary: 187 52% 55%;
-      --primary-foreground: 192 60% 7%;
-      --secondary: 192 32% 16%;
-      --secondary-foreground: 186 22% 93%;
-      --muted: 192 32% 16%;
-      --muted-foreground: 188 14% 67%;
-      --accent: 192 32% 17%;
-      --accent-foreground: 186 22% 93%;
-      --good: 154 48% 57%;
-      --destructive: 7 76% 68%;
-      --destructive-foreground: 192 60% 7%;
-      --warning: 31 90% 63%;
-      --border: 192 26% 19%;
-      --input: 191 18% 36%;
-      --ring: 187 52% 55%;
-      --field: #0d333d;
-      --field-soft: #17495a;
-      --field-ink: #f2f8f9;
-      --field-muted: #a4c4cb;
-      --series: #1ba3bf;
-      --other: #6f868c;
-      --win: #1ba3bf;
-      --draw: #5d7378;
-      --critical: #dd6455;
-      --below: #cb7a28;
-      --grid: #1d3a42;
-      --square-light: #bfd2d6;
-      --square-dark: #44798a;
-    }
   }
 
   * { @apply border-border; }

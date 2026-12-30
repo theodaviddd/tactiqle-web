@@ -58,6 +58,10 @@ export const en: Texts = {
   settings: {
     language: 'Language',
     languageNote: 'Your choice is saved on this device.',
+    theme: 'Colours',
+    dark: 'Dark',
+    light: 'Light',
+    system: 'Match device',
   },
   account: {
     title: 'Account',

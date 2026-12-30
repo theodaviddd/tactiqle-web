@@ -4,8 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
 import { language, t } from './i18n'
+import { applyTheme } from './lib/theme'
 import './index.css'
 
+applyTheme()
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme)
 document.documentElement.lang = language
 document.title = t.title
 document.querySelector('meta[name="description"]')?.setAttribute('content', t.description)

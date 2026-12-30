@@ -58,6 +58,10 @@ export const fr = {
   settings: {
     language: 'Langue',
     languageNote: 'Ton choix est gardé sur cet appareil.',
+    theme: 'Couleurs',
+    dark: 'Sombre',
+    light: 'Clair',
+    system: "Comme l'appareil",
   },
   account: {
     title: 'Compte',

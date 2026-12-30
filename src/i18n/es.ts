@@ -58,6 +58,10 @@ export const es: Texts = {
   settings: {
     language: 'Idioma',
     languageNote: 'Tu elección se guarda en este dispositivo.',
+    theme: 'Colores',
+    dark: 'Oscuro',
+    light: 'Claro',
+    system: 'Como el dispositivo',
   },
   account: {
     title: 'Cuenta',
