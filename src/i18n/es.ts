@@ -53,6 +53,7 @@ export const es: Texts = {
     engines: 'Análisis calculado en tu dispositivo por',
     free: 'software libre.',
     licences: 'Licencias y código fuente',
+    madeBy: 'Una app de',
     independent: 'Tactiqle no está afiliado a Chess.com.',
   },
   settings: {

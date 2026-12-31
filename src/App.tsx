@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
-import { t } from '@/i18n'
+import { language, t } from '@/i18n'
 import { account, type Account } from '@/lib/account'
 import { runAnalysis } from '@/lib/analysis'
 import { Navigation } from '@/components/Navigation'
@@ -71,7 +71,7 @@ function Footer() {
   return (
     <footer className="mx-auto max-w-[76rem] pb-8 pl-[1.9rem] pr-4 text-sm text-muted-foreground sm:px-10">
       {t.footer.engines}{' '}
-      <a className="link text-inherit" href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a> {t.and} <a className="link text-inherit" href="https://github.com/CSSLab/maia3" target="_blank" rel="noreferrer">Maia-3</a>, {t.footer.free} {t.footer.independent} <Link className="link text-inherit" to="/licences">{t.footer.licences}</Link>
+      <a className="link text-inherit" href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer">Stockfish.js</a> {t.and} <a className="link text-inherit" href="https://github.com/CSSLab/maia3" target="_blank" rel="noreferrer">Maia-3</a>, {t.footer.free} {t.footer.independent} <Link className="link text-inherit" to="/licences">{t.footer.licences}</Link> {t.footer.madeBy}&nbsp;<a className="link text-inherit" href={`https://studio.pixlesolutions.com/${language === 'fr' ? '' : `${language}/`}`} target="_blank" rel="noreferrer">Pixle Studio</a>.
     </footer>
   )
 }
