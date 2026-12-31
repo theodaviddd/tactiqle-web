@@ -14,11 +14,12 @@ const field = 'h-12 w-full min-w-0 border border-input bg-transparent px-3 text-
 
 export function LegalLinks({ account }: { account: Account }) {
   const { data } = useQuery({ queryKey: ['legal'], queryFn: account.pages, staleTime: Infinity })
-  // La confidentialité est livrée avec l'app, à côté de sa présentation. Les mentions légales viennent du service de comptes.
+  // La confidentialité est livrée avec l'app, à côté de sa présentation. Les mentions légales sont les mêmes pour toutes les apps.
+  const legal = data?.mentions ?? `https://studio.pixlesolutions.com/${language === 'fr' ? '' : `${language}/`}mentions-legales/`
   const privacy = data?.confidentialite ?? `${import.meta.env.BASE_URL}decouvrir/${language === 'fr' ? '' : `${language}/`}confidentialite/`
   return (
     <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-      {data?.mentions && <a className="link" href={data.mentions} target="_blank" rel="noreferrer">{t.account.legal}</a>}
+      <a className="link" href={legal} target="_blank" rel="noreferrer">{t.account.legal}</a>
       <a className="link" href={privacy} target="_blank" rel="noreferrer">{t.account.privacy}</a>
     </p>
   )
