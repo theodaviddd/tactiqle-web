@@ -17,6 +17,8 @@ export interface Status {
   months_left: number
   /** Nombre maximum de parties, quand un compte hébergé l'a atteint. */
   max_games: number | null
+  /** Nombre de parties récentes analysées sans l'accès complet. Null : toutes. */
+  analysis_limit: number | null
 }
 export interface Focus {
   theme: string; name: string; advice: string
@@ -46,6 +48,8 @@ export interface GameRow {
   white_elo: number | null; black_elo: number | null; result: string
   user_color: Color | null; outcome: Outcome; played_at: string; time_class: string | null; opening: string | null
   status: 'pending' | 'done' | 'error'; error: string | null
+  /** Plus ancienne que les parties analysées sans l'accès complet. */
+  too_old: boolean
   accuracy_white: number | null; accuracy_black: number | null; reviewed_at: string | null
   blunders: number | null; mistakes: number | null
 }

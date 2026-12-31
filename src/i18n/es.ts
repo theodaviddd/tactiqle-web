@@ -83,7 +83,7 @@ export const es: Texts = {
     legal: 'Aviso legal',
     privacy: 'Privacidad',
     badEmail: 'Esa dirección no parece completa.',
-    tooManyCodes: 'Has pedido demasiados códigos. Inténtalo de nuevo en una hora.',
+    tooManyCodes: 'Has pedido demasiados códigos. Inténtalo más tarde.',
     mailFailed: 'El correo no ha salido. Inténtalo de nuevo en un momento.',
     closed: 'El inicio de sesión está cerrado por ahora. Inténtalo más tarde.',
     badCode: 'Ese código es incorrecto o ha caducado.',
@@ -129,7 +129,7 @@ export const es: Texts = {
     choose: 'Elegir un PGN',
     playerNote: 'Sirve para saber qué jugadas son tuyas.',
     file: 'Archivo PGN',
-    skipped: (n) => `${plural(n, 'omitida')} (ya conocidas o demasiado cortas)`,
+    skipped: (n) => `${plural(n, 'omitida')} (ya conocidas, demasiado cortas o demasiado largas)`,
   },
 
   insight: { good: 'Punto fuerte', info: 'Conviene saber', warning: 'Por corregir', example: (n) => `Ejemplo ${n}` },
@@ -253,11 +253,13 @@ export const es: Texts = {
     noMatch: 'Ninguna partida coincide.',
     more: 'Ver más partidas', importMore: 'Importar más partidas',
     today: 'Hoy', yesterday: 'Ayer',
-    error: 'Fallo', waiting: 'En espera',
+    error: 'Fallo', waiting: 'En espera', notAnalysed: 'Sin analizar',
+    recentOnly: (n) => `Se analizan tus últimas ${n} partidas.`,
   },
 
   review: {
     failed: 'El análisis de esta partida ha fallado.',
+    tooOld: 'Esta partida es demasiado antigua para analizarla.',
     pending: 'Esta partida aún se está analizando. Se abrirá aquí en cuanto esté lista.',
     onChessCom: 'Ver en Chess.com',
     first: 'Inicio', previous: 'Jugada anterior', pause: 'Pausa', play: 'Reproducir la partida', next: 'Jugada siguiente', last: 'Final',

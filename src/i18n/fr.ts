@@ -83,7 +83,7 @@ export const fr = {
     legal: 'Mentions légales',
     privacy: 'Confidentialité',
     badEmail: 'Cette adresse n’a pas l’air complète.',
-    tooManyCodes: 'Trop de codes demandés. Réessaie dans une heure.',
+    tooManyCodes: 'Trop de codes demandés. Réessaie plus tard.',
     mailFailed: 'Le mail n’est pas parti. Réessaie dans un instant.',
     closed: 'Les connexions sont fermées pour l’instant. Réessaie plus tard.',
     badCode: 'Ce code est faux ou expiré.',
@@ -129,7 +129,7 @@ export const fr = {
     choose: 'Choisir un PGN',
     playerNote: 'Il sert à savoir quels coups sont les tiens.',
     file: 'Fichier PGN',
-    skipped: (n: number) => `${plural(n, 'ignorée')} (déjà connues ou trop courtes)`,
+    skipped: (n: number) => `${plural(n, 'ignorée')} (déjà connues, trop courtes ou trop longues)`,
   },
 
   insight: { good: 'Point fort', info: 'À savoir', warning: 'À corriger', example: (n: number) => `Exemple ${n}` },
@@ -253,11 +253,13 @@ export const fr = {
     noMatch: 'Aucune partie ne correspond.',
     more: 'Voir plus de parties', importMore: "Importer d'autres parties",
     today: "Aujourd'hui", yesterday: 'Hier',
-    error: 'Échec', waiting: 'En attente',
+    error: 'Échec', waiting: 'En attente', notAnalysed: 'Non analysée',
+    recentOnly: (n: number) => `Tes ${n} dernières parties sont analysées.`,
   },
 
   review: {
     failed: "L'analyse de cette partie a échoué.",
+    tooOld: 'Cette partie est trop ancienne pour être analysée.',
     pending: "Cette partie est encore en cours d'analyse. Elle s'ouvrira ici dès que c'est prêt.",
     onChessCom: 'Voir sur Chess.com',
     first: 'Début', previous: 'Coup précédent', pause: 'Pause', play: 'Faire défiler la partie', next: 'Coup suivant', last: 'Fin',

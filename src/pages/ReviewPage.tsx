@@ -19,11 +19,11 @@ export function ReviewPage() {
   const id = Number(useParams().id)
   const { data: game, error } = useQuery({
     queryKey: ['game', id], queryFn: () => api.game(id), retry: false,
-    refetchInterval: (q) => (q.state.data?.status === 'pending' ? 4000 : false),
+    refetchInterval: (q) => (q.state.data?.status === 'pending' && !q.state.data.too_old ? 4000 : false),
   })
   if (error) return <ErrorNote error={error} />
   if (!game) return <PageSkeleton board />
-  if (game.status !== 'done') return <Panel title={`${game.white} – ${game.black}`} note={game.status === 'error' ? t.review.failed : t.review.pending} />
+  if (game.status !== 'done') return <Panel title={`${game.white} – ${game.black}`} note={game.status === 'error' ? t.review.failed : game.too_old ? t.review.tooOld : t.review.pending} />
   return <Review key={game.id} game={game} />
 }
 

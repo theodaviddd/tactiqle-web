@@ -73,6 +73,8 @@ export function GamesPage() {
         </div>
       )}
 
+      {status.analysis_limit !== null && games.some((g) => g.too_old) && <p className="text-muted-foreground">{t.library.recentOnly(status.analysis_limit)}</p>}
+
       <div className={cn('space-y-9 transition-opacity duration-200', isPlaceholderData && 'opacity-50')}>
         {days.map(([day, list]) => (
           <section key={day}>
@@ -127,7 +129,7 @@ function Row({ game: g }: { game: GameRow }) {
           </>
         ) : g.status === 'error' ? <span className="text-destructive">{t.library.error}</span>
           : g.status === 'done' ? null
-            : <span className="italic text-muted-foreground">{t.library.waiting}</span>}
+            : <span className="italic text-muted-foreground">{g.too_old ? t.library.notAnalysed : t.library.waiting}</span>}
       </span>
     </>
   )

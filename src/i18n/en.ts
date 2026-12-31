@@ -83,7 +83,7 @@ export const en: Texts = {
     legal: 'Legal notice',
     privacy: 'Privacy',
     badEmail: 'That address looks incomplete.',
-    tooManyCodes: 'Too many codes requested. Try again in an hour.',
+    tooManyCodes: 'Too many codes requested. Try again later.',
     mailFailed: "The email didn't go out. Try again in a moment.",
     closed: 'Sign-in is closed for now. Try again later.',
     badCode: 'That code is wrong or has expired.',
@@ -129,7 +129,7 @@ export const en: Texts = {
     choose: 'Choose a PGN',
     playerNote: 'It tells me which moves are yours.',
     file: 'PGN file',
-    skipped: (n) => `${n} skipped (already known or too short)`,
+    skipped: (n) => `${n} skipped (already known, too short or too long)`,
   },
 
   insight: { good: 'Strength', info: 'Good to know', warning: 'To fix', example: (n) => `Example ${n}` },
@@ -253,11 +253,13 @@ export const en: Texts = {
     noMatch: 'No games match.',
     more: 'See more games', importMore: 'Import more games',
     today: 'Today', yesterday: 'Yesterday',
-    error: 'Failed', waiting: 'Waiting',
+    error: 'Failed', waiting: 'Waiting', notAnalysed: 'Not analysed',
+    recentOnly: (n) => `Your last ${n} games are analysed.`,
   },
 
   review: {
     failed: 'The analysis of this game failed.',
+    tooOld: 'This game is too old to be analysed.',
     pending: "This game is still being analysed. It will open here as soon as it's ready.",
     onChessCom: 'See on Chess.com',
     first: 'Start', previous: 'Previous move', pause: 'Pause', play: 'Play through the game', next: 'Next move', last: 'End',
