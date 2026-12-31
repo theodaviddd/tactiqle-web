@@ -14,6 +14,7 @@ import { labels, START } from '@/lib/format'
 import { warmUp } from '@/lib/engine'
 import { prepareHuman } from '@/lib/human'
 import { cn } from '@/lib/utils'
+import { useBusy } from '@/lib/version'
 
 const HUMAN_MAX = 2000       // même limite que `engine.py`
 const REPLY_DELAY = 700      // ms : une réponse instantanée se lit mal sur l'échiquier
@@ -48,6 +49,7 @@ function Setup({ focus, onStart }: { focus?: string; onStart: (l: Live) => void 
   const [error, setError] = useState<unknown>(null)
   const rival = status?.levels.find((l) => l.cadence === cadence) ?? status?.levels[0]
   const level = elo ?? rival?.elo ?? 1000
+  useBusy(busy)
 
   async function start() {
     setBusy(true)
@@ -118,6 +120,7 @@ function Game({ live, setLive, onNew }: { live: Live; setLive: (l: Live) => void
   const [error, setError] = useState<unknown>(null)
 
   const over = live.status === 'finished'
+  useBusy(!over)
   useEffect(() => warmUp(live.warmup), [live.warmup])
   const show = (uci: string) => {
     const c = new Chess(live.fen)

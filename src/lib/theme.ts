@@ -1,6 +1,8 @@
 /** Couleurs : sombre par défaut, quel que soit l'appareil. Les réglages permettent le clair, ou de suivre l'appareil. */
+import { personal } from '@/lib/session'
+
 export type Theme = 'dark' | 'light' | 'system'
-const KEY = 'tactiqle-theme'
+const KEY = personal('tactiqle-theme')
 
 /** Tout ce qui n'est pas un choix connu donne le sombre. */
 export const pickTheme = (saved: string | null): Theme => (saved === 'light' || saved === 'system' ? saved : 'dark')

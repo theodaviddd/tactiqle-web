@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { api } from '@/api'
 import { t } from '@/i18n'
+import { personal } from '@/lib/session'
 
 interface State {
   running: boolean
@@ -11,7 +12,7 @@ interface State {
   pace: number | null
 }
 
-const PAUSE_KEY = 'tactiqle-analysis-paused'
+const PAUSE_KEY = personal('tactiqle-analysis-paused')
 /** Deux parties de front : quand l'une n'a plus que quelques positions à creuser, l'autre occupe les moteurs. */
 const PARALLEL = 2
 

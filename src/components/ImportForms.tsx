@@ -5,6 +5,7 @@ import { api } from '@/api'
 import { t } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { ErrorNote } from '@/components/Feedback'
+import { useBusy } from '@/lib/version'
 
 const field = 'h-12 w-full min-w-0 border border-input bg-transparent px-3 text-[1.0625rem] transition-colors duration-200 hover:border-foreground/40'
 
@@ -12,6 +13,7 @@ export function ChessComForm({ current }: { current?: string | null }) {
   const client = useQueryClient()
   const [name, setName] = useState(current ?? '')
   const save = useMutation({ mutationFn: () => api.setProfile(name.trim()), onSuccess: () => client.invalidateQueries() })
+  useBusy(save.isPending)
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save.mutate() }}>
       <label className="block font-semibold" htmlFor="chesscom">{t.imports.username}</label>
@@ -33,6 +35,7 @@ export function PgnForm({ defaultPlayer }: { defaultPlayer?: string | null }) {
   const input = useRef<HTMLInputElement>(null)
   const [player, setPlayer] = useState(defaultPlayer ?? '')
   const upload = useMutation({ mutationFn: (file: File) => api.uploadPgn(file, player), onSuccess: () => client.invalidateQueries() })
+  useBusy(upload.isPending)
   return (
     <div className="space-y-3">
       <label className="block font-semibold" htmlFor="player">{t.imports.player}</label>

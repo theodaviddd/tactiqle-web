@@ -4,9 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
 import { language, t } from './i18n'
+import { account, followPerson } from './lib/account'
 import { applyTheme } from './lib/theme'
 import './index.css'
 
+if (account) followPerson(account)
 applyTheme()
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme)
 document.documentElement.lang = language

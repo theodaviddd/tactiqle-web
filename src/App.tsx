@@ -4,8 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
 import { language, t } from '@/i18n'
 import { account, type Account } from '@/lib/account'
-import { runAnalysis } from '@/lib/analysis'
+import { runAnalysis, useAnalysis } from '@/lib/analysis'
+import { useBusy } from '@/lib/version'
 import { Navigation } from '@/components/Navigation'
+import { AccountNotice, NewVersion } from '@/components/Notices'
 import { PencilDefs } from '@/components/pencil'
 import { TodayPage } from '@/pages/TodayPage'
 import { PlayPage } from '@/pages/PlayPage'
@@ -87,6 +89,7 @@ function SignedOut({ account }: { account: Account }) {
         </Routes>
       </main>
       <Footer />
+      <NewVersion />
     </>
   )
 }
@@ -97,6 +100,7 @@ export default function App() {
 
 function Coach() {
   useBackgroundSync()
+  useBusy(useAnalysis().running)
   const { pathname } = useLocation()
   const screen = pathname.startsWith('/insights') ? '/insights' : pathname
   useEffect(() => { window.scrollTo(0, 0) }, [screen])
@@ -104,6 +108,7 @@ function Coach() {
     <div className="spine min-h-dvh pb-20 lg:pb-0 lg:pl-64">
       <Navigation />
       <main key={screen} className="mx-auto w-full max-w-[76rem] pb-10 pl-[1.9rem] pr-4 pt-3 sm:px-10 lg:pt-12">
+        <AccountNotice />
         <Routes>
           <Route path="/" element={<TodayPage />} />
           <Route path="/play" element={<PlayPage />} />
@@ -117,6 +122,7 @@ function Coach() {
         </Routes>
       </main>
       <Footer />
+      <NewVersion raised />
     </div>
   )
 }

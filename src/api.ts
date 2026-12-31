@@ -139,13 +139,15 @@ export interface Live {
 export interface Hint { level: number; text: string; squares: string[] }
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
+  // La personne a changé dans un autre onglet : cette page va se recharger, et n'envoie plus rien d'ici là.
+  if (account?.changed()) throw new Error(t.account.signInAgain)
   const token = account?.token() ?? null
   const headers = {
     'Accept-Language': language,      // le serveur rédige dans la langue de l'interface
     ...(token && { Authorization: `Bearer ${token}` }),
   }
   const init: RequestInit =
-    body === undefined ? { headers }
+    body === undefined ? { headers, cache: 'no-store' }
       : body instanceof FormData ? { method: 'POST', headers, body }
         : { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
   let response: Response
@@ -154,10 +156,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     throw new Error(account ? t.account.offline : t.errorNotes.serverDown)
   }
-  if (account && response.status === 401) {      // session finie : retour à la connexion, sur une page neuve
-    account.refused(token)
-    location.reload()
-  }
+  if (response.status === 401) account?.refused(token)      // session finie : retour à la connexion, sur une page neuve
   if (!response.ok) {
     const detail = await response.json().then((d) => d.detail, () => null)
     throw new Error(typeof detail === 'string' ? detail : t.errorNotes.server)
@@ -185,6 +184,7 @@ export const api = {
     call<OpeningTree>('/openings?' + new URLSearchParams({ color, line: line.join(' '), period, cadence })),
   setProfile: (username: string) => call<{ username: string; added: number; remaining: number }>('/profile', { username }),
   deleteAccount: (email: string) => call<{ ok: true }>('/account/delete', { email }),
+  signOut: (everywhere: boolean) => call<{ ok: true }>('/account/sign-out', { everywhere }),
   sync: () => call<{ added: number; remaining: number }>('/sync', {}),
   games: (limit: number, { outcome, todo, q }: GameFilter) =>
     call<GameRow[]>('/games?' + new URLSearchParams({ limit: String(limit), q, todo: String(todo), ...(outcome !== 'all' && { outcome }) })),

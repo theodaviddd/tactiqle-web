@@ -14,6 +14,7 @@ import { PageSkeleton, Panel, Segmented } from '@/components/ui/kit'
 import { t } from '@/i18n'
 import { decimal, evalText, labels, moveName, shortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { useBusy } from '@/lib/version'
 
 export function ReviewPage() {
   const id = Number(useParams().id)
@@ -31,6 +32,7 @@ const score = (result: string) => (result === '1/2-1/2' ? '½ – ½' : result.r
 const isError = (m: MoveRow) => m.label === 'mistake' || m.label === 'blunder'
 
 function Review({ game }: { game: GameReport }) {
+  useBusy(true)
   const client = useQueryClient()
   const { moves, report } = game
   const [params] = useSearchParams()

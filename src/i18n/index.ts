@@ -2,12 +2,14 @@
 import { en } from './en'
 import { es } from './es'
 import { fr, type Texts } from './fr'
+import { personal } from '@/lib/session'
 
 export type Language = 'fr' | 'en' | 'es'
 export const texts: Record<Language, Texts> = { fr, en, es }
 export const languages: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['es', 'Español']]
 
 const KEY = 'tactiqle-language'
+const MINE = personal(KEY)
 const known = (code: string | null): Language | undefined => languages.find(([l]) => l === code?.toLowerCase().split('-')[0])?.[0]
 
 export const pickLanguage = (saved: string | null, device: string | readonly string[], link: string | null = null): Language => {
@@ -22,7 +24,8 @@ export function withoutLanguage(href: string) {
   return url.pathname + url.search + url.hash
 }
 
-const read = () => { try { return localStorage.getItem(KEY) } catch { return null } }
+/** Le choix de la personne connectée, sinon celui fait sur l'écran de connexion. */
+const read = () => { try { return localStorage.getItem(MINE) ?? localStorage.getItem(KEY) } catch { return null } }
 
 /** Le site et les pubs passent leur langue par l'adresse. On la garde, puis on nettoie l'adresse. */
 function arrival(): string | null {
@@ -41,6 +44,6 @@ export const t = texts[language]
 
 /** On recharge la page : tous les textes, ceux du serveur compris, repartent dans la nouvelle langue. */
 export function setLanguage(next: Language) {
-  try { localStorage.setItem(KEY, next) } catch { return }
+  try { localStorage.setItem(MINE, next) } catch { return }
   location.reload()
 }

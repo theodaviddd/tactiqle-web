@@ -10,6 +10,7 @@ import { PageSkeleton } from '@/components/ui/kit'
 import { Button } from '@/components/ui/button'
 import { locale, t } from '@/i18n'
 import { moveName, shortDate } from '@/lib/format'
+import { useBusy } from '@/lib/version'
 
 const play = (fen: string, uci: string) => {
   const c = new Chess(fen)
@@ -39,6 +40,7 @@ export function PuzzlesPage() {
     } catch (e) { setError(e) }
   }, [])
   useEffect(() => { void load() }, [load])
+  useBusy(state?.phase === 'playing' || state?.phase === 'busy')
 
   if (!data) return error ? <ErrorNote error={error} /> : <PageSkeleton board />
   const { puzzle } = data
